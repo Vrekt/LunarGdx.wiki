@@ -74,6 +74,36 @@ connection.send(new CPacketVelocity(connection.alloc(), velocity.x, velocity.y, 
 
 Player rotation is sent over the network by using the ordinal index of the enum.
 
+###### Player Collision
+Lunar includes a basic collision handler for players. To disable or enable this state simply:
+```java
+this.player.setIgnoreOtherPlayerCollision(boolean)
+```
+
+If true, you would want to add a collision handler to your **Box2d** world using `PlayerCollisionListener`.
+
+```java
+// for example
+final World world = new World(Vector2.Zero, true);
+world.setContactListener(new PlayerCollisionListener());
+```
+
+###### Spawning entities in a world.
+The `LunarEntity` class provides `public abstract void spawnEntityInWorld(LunarWorld world, float x, float y);` method for spawning the entity in a Box2d world.
+
+Its up to the extending class to implement this. The `LunarEntityPlayer` provides a default implementation which:
+- Sets the current, previous and interpolated position to the X, Y provided.
+- Creates a dynamic body type with fixed rotation.
+- Sets the shape of the entity as a Polygon box (width / 2f, height / 2f)
+- Sets the density of the entity as 1.0f
+- Sets user data as `LunarEntityPlayer`
+
+You can change this behavior simply by overriding `spawnEntityInWorld`.
+
+**Lunar** worlds have no concept of a local player, only networked players.
+
+###### Player rendering
+
 #### Worlds
 
 
