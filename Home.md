@@ -171,7 +171,12 @@ If this causes issues for you, set `offsetBox2d` to false when initializing rend
 
 Lunar by default provides a default implementation of players that are networked. They are `LunarNetworkPlayer` and `LunarNetworkEntityPlayer`.
 
-`LunarNetworkEntityPlayer` handles interpolating position, setting velocity and rendering.
+`LunarNetworkEntityPlayer` handles interpolating position, setting velocity and rendering. You can change the distance before lunar will reset players position caused by desync with:
+```java
+networkPlayer.setInterpolateDesyncDistance(5.0f)
+```
+
+The default is **3.0**
 
 #### Worlds
 Lunar provides a world which could be a level, instance or... a world. Worlds manage players within them and syncs objects and entities. They could also manage updating Box2d worlds, the local player, and all network players.
