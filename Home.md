@@ -105,9 +105,9 @@ You can change this behavior simply by overriding `spawnEntityInWorld`.
 ###### Player rendering
 Player rendering works by using a `TextureAtlas` of animations and idle states. The default player rendering only supports movement animations and idle states and nothing else.
 
-You can create your own renderer with all the special features you desire by extending `LunarPlayerRenderer`. Otherwise using the default renderer is simple.
-
-You have 2 ways of defining the TextureAtlas for use in the renderer.
+You can create your own renderer with all the special features you desire by extending `LunarPlayerRenderer`. If you choose to do so ensure you `myRenderer.load() and then `player.initializePlayerRendererWith(myRenderer);`
+ 
+Otherwise using the default renderer is simple You have 2 ways of defining the TextureAtlas for use in the renderer.
 
 Walking animations can be defined as `walking_up`, `walking_down`, `walking_left`, `walking right`. They each must have an index of 1 and 2. (Indicating two separate animations for each player leg).
 
