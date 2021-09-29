@@ -103,6 +103,64 @@ You can change this behavior simply by overriding `spawnEntityInWorld`.
 **Lunar** worlds have no concept of a local player, only networked players.
 
 ###### Player rendering
+Player rendering works by using a `TextureAtlas` of animations and idle states. The default player rendering only supports movement animations and idle states and nothing else.
+
+You can create your own renderer with all the special features you desire by extending `LunarPlayerRenderer`. Otherwise using the default renderer is simple.
+
+You have 2 ways of defining the TextureAtlas for use in the renderer.
+
+Walking animations can be defined as `walking_up`, `walking_down`, `walking_left`, `walking right`. They each must have an index of 1 and 2. (Indicating two separate animations for each player leg).
+
+Idle animations can defined as the same except for adding "_idle" at the end. For example: `walking_up_idle`. These don't need an index.
+
+With that, everything should work by default, simply plug it in:
+
+```java
+final TextureAtlas atlas = new TexureAtlas(...)
+player.initializePlayerRendererAndLoad(atlas, true);
+```
+
+Otherwise, if you wish to use other naming conventions or have different names you have an option. Start by defining a map of walking and idle animations.
+
+```java
+final Map<Rotation, String> walkingAnimations = new HashMap<>();
+final Map<Rotation, String> idleAnimations = new HashMap<>();
+```
+
+Next, plug in the names of each animation, for example:
+```java
+walkingAnimations.put(Rotation.FACING_UP, "character_up");
+walkingAnimations.put(Rotation.FACING_DOWN, "character_down");
+walkingAnimations.put(Rotation.FACING_LEFT, "character_left");
+walkingAnimations.put(Rotation.FACING_RIGHT, "character_right");
+
+idleAnimations.put(Rotation.FACING_UP, "character_up_idle");
+idleAnimations.put(Rotation.FACING_DOWN, "character_down_idle");
+idleAnimations.put(Rotation.FACING_LEFT, "character_left_idle");
+idleAnimations.put(Rotation.FACING_RIGHT, "character_right_idle");
+```
+
+With that you could create a new instance of `DefaultPlayerRenderer` (or your own implementation) and plug in the values.
+```java
+        // Supply the atlas, default rotation, walking and idle art,
+        // width and height of the player and if position should be offset
+        // to fit inside box2d collision.
+        return new DefaultPlayerRenderer(
+                atlas,
+                Rotation.FACING_UP,
+                walkingAnimations,
+                idleAnimations,
+                width * scaling,
+                height * scaling,
+                true);
+```
+
+Finally, to provide this to the player you must load first and then call the method.
+```java
+renderer.load();
+player.initializePlayerRendererWith(renderer);
+```
+       
 
 #### Worlds
 
