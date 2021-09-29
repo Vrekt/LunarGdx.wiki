@@ -46,7 +46,7 @@ Player movement is provided via the `move(x, y, rotation)` method or by setting 
     }
 ```
 
-The snippet above applies a X velocity of 1.0 and sets the players rotation to left.
+The snippet above applies a X velocity of 1.0 and sets the players rotation to left. If using the provided snippet, to stop movement you would simply apply a velocity of 0.0. `this.player.move(0.0, 0.0f, Rotation.FACING_LEFT);`
 
 Otherwise, you could poll for input every `update()` and apply velocity yourself.
 ```java
@@ -58,6 +58,21 @@ Otherwise, you could poll for input every `update()` and apply velocity yourself
             rotation = Rotation.FACING_RIGHT;
         }
 ```
+
+###### Player movement protocol
+By default `LunarPlayer` will send position and velocity updates every X interval set by you  (150 ms, 100 ms default). If you want to do this manually, you **MUST** override the `update()` method.
+
+To send position and velocity updates simply:
+```java
+// send my position
+connection.send(new CPacketPosition(connection.alloc(), currentRotation.ordinal(), currentX, currentY));
+```
+```java
+// send my velocity
+connection.send(new CPacketVelocity(connection.alloc(), velocity.x, velocity.y,  currentRotation.ordinal()));
+```
+
+Player rotation is sent over the network by using the ordinal index of the enum.
 
 #### Worlds
 
