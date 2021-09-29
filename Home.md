@@ -212,8 +212,25 @@ public void renderWorld(SpriteBatch batch, float delta) {
 You could define a custom world by extending `LunarWorld`.
 
 #### Protocol and Networking
+All protocol handling is done in the Protocol module with the class `LunarProtocol`. You must initialize the protocol before using it in the server or client. In most cases this is already done for you, however you can do it manually by calling `LunarProtocol.initializeProtocol()`
 
-TODO
+###### Registering custom packets.
+
+You can register packets quickly by calling `registerPacket` method in `AbstractConnection`.
+```java
+// register a unique custom packet.
+this.connection.registerPacket(99, MyCustomPacket::new, packet -> {
+    // Do something with the packet.
+});
+```
+
+Otherwise, there are methods within `LunarProtocol` for a more low level approach. 
+
+You can also change default handlers for lunar packets within `LunarProtocol`.
+```java
+LunarProtocol.changeDefaultServerPacketHandlerFor(SPacketPlayerPosition.PID, (in, handler)
+        -> this.connection.handleCustomPacket(new MyCustomPositionPacketServer(in)));
+```
 
 #### Creating a server
 
