@@ -211,6 +211,18 @@ public void renderWorld(SpriteBatch batch, float delta) {
 
 You could define a custom world by extending `LunarWorld`.
 
+###### Applying forces to a player in worlds
+
+You can apply forces to yourself that will be sent to all other players by calling `applyForceToPlayerNetwork` in `World`.
+```java
+this.player.getWorldIn().applyForceToPlayerNetwork(player.getConnection(), fx, fy, point.x, point.y, true);
+```
+
+You can also apply forces to others and have that sync as-well.
+```java
+this.player.getWorldIn().applyForceToOtherPlayerNetwork(somePlayer, player.getConnection(), fx, fy, px, py, true);
+```
+
 #### Protocol and Networking
 All protocol handling is done in the Protocol module with the class `LunarProtocol`. You must initialize the protocol before using it in the server or client. In most cases this is already done for you, however you can do it manually by calling `LunarProtocol.initializeProtocol()`
 
