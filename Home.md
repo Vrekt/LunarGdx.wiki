@@ -167,8 +167,49 @@ By default, when rendering the player their position will not be within the boun
 
 If this causes issues for you, set `offsetBox2d` to false when initializing renderers.
 
-#### Worlds
+###### Networked Entities or Players
 
+Lunar by default provides a default implementation of players that are networked. They are `LunarNetworkPlayer` and `LunarNetworkEntityPlayer`.
+
+`LunarNetworkEntityPlayer` handles interpolating position, setting velocity and rendering.
+
+#### Worlds
+Lunar provides a world which could be a level, instance or... a world. Worlds manage players within them and syncs objects and entities. They could also manage updating Box2d worlds, the local player, and all network players.
+
+There are a few configuration options within worlds:
+- `setStepTime(f)` Allows you to set the step time for Box2d worlds.
+- `setMaxFrameTime(f)` Allows you to set the max time a frame is allowed to take.
+- `setVelocityIterations(i)` Allows you to set velocity iterations in the Box2d world.
+- `setPositionIterations(i)` Allows you to set position iterations in the Box2d world.
+- `setHandlePhysics(bool)` Allows you to set whether or not the world will update the Box2d world.
+- `setUpdatePlayer(bool)` If true, the world will handle updating your local player.
+- `setUpdateNetworkPlayers(bool)` If true, the world will handle updating all network players.
+
+###### Remove or add players in a world
+
+```java
+world.setPlayerInWorld(player)
+world.removePlayerFromWorld(player)
+world.removePlayerFromWorld(entityId)
+```
+
+##### Set position and velocity of networked players.
+```java
+world.updatePlayerPosition(entityId, x, y, rotation)
+world.updatePlayerVelocity(entityId velX, velY, rotation)
+```
+
+###### Rendering network players in a world.
+```java
+@Override
+public void renderWorld(SpriteBatch batch, float delta) {
+    for (LunarNetworkEntityPlayer value : players.values()) value.render(batch, delta);
+}
+```
+
+###### Custom world behavior 
+
+You could define a custom world by extending `LunarWorld`.
 
 #### Protocol and Networking
 
