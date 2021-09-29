@@ -160,7 +160,12 @@ Finally, to provide this to the player you must load first and then call the met
 renderer.load();
 player.initializePlayerRendererWith(renderer);
 ```
-       
+
+###### What is "offsetBox2d"
+
+By default, when rendering the player their position will not be within the bounds of their Box2d body. This causes issues with collision and other things. This is fixed by using `offsetBox2d`, it works by subtracting the width from X and height from Y and dividing by 2.
+
+If this causes issues for you, set `offsetBox2d` to false when initializing renderers.
 
 #### Worlds
 
