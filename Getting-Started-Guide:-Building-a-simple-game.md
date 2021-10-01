@@ -80,9 +80,12 @@ Worlds are an essential part of Lunar. They keep track of all players and sync c
 ```java
 // Create a networked world for others to join us.
 // We tell the world to handle physics updates and local player updates for us.
-lunarWorld = new BasicLunarWorld(player, world, scaling, true, true, true);
+lunarWorld = new LunarWorldAdapter(player, world, scaling, true, true, true, true);
 // Spawn our player in the world.
 player.spawnEntityInWorld(lunarWorld, 2.0f, 2.0f);
+// set a random name for this player
+// this MUST be set after sending the join world packet.
+player.setName("SomeCoolPlayer");
 ```
 
 In this tutorial, we have the world handle updating the Box2d world and local player for us. We also spawn the player at a starting position of 2.0, 2.0.
@@ -225,7 +228,9 @@ public final class BasicExampleMain extends Game {
         lunarWorld = new BasicLunarWorld(player, world, scaling, true, true, true);
         // Spawn our player in the world.
         player.spawnEntityInWorld(lunarWorld, 2.0f, 2.0f);
-
+        // set a random name for this player
+        // this MUST be set after sending the join world packet.
+        player.setName("SomeCoolPlayer");
         // Initialize our graphics for drawing.
         camera = new OrthographicCamera();
         camera.setToOrtho(false, Gdx.graphics.getWidth() / (scaling / 2.0f), Gdx.graphics.getHeight() / (scaling / 2.0f));
