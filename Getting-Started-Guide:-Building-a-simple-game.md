@@ -165,13 +165,27 @@ Lets add the finishing touches. Ensure you have the resize method or you wont be
     }
 ```
 
+# The Server
+Ensure you have the Server module referenced, lets create a simple server so we can see our game in action.
+```java
+    public static void main(String[] args) {
+        final LunarNettyServer server = new LunarNettyServer("localhost", 6969);
+        server.bind().join();
+        
+        final LunarGameServer s = new LunarGameServer();
+        s.start();
+    }
+```
+
+That's it! Run you server and then your game.
+
 # The Full Class
 ```java
 public final class BasicExampleMain extends Game {
 
     private LunarClientServer server;
 
-    private BasicLunarWorld lunarWorld;
+    private LunarWorldAdapter lunarWorld;
     private TextureAtlas atlas;
 
     private LunarPlayer player;
@@ -225,7 +239,7 @@ public final class BasicExampleMain extends Game {
 
         // Create a networked world for others to join us.
         // We tell the world to handle physics updates and local player updates for us.
-        lunarWorld = new BasicLunarWorld(player, world, scaling, true, true, true);
+        lunarWorld = new LunarWorldAdapter(player, world, scaling, true, true, true, true);
         // Spawn our player in the world.
         player.spawnEntityInWorld(lunarWorld, 2.0f, 2.0f);
         // set a random name for this player
