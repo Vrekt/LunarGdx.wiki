@@ -50,6 +50,9 @@ player = new LunarPlayer(scaling, basic.width, basic.height, Rotation.FACING_UP)
 player.setConnection(connection);
 connection.setPlayer(player);
 
+// tell the server our username
+connection.sendSetUsername("SomeCoolPlayer");
+
 // tell the server we want to join a world.
 connection.send(new CPacketJoinWorld(connection.alloc(), "LunarWorld"));
 ```
@@ -206,6 +209,7 @@ public final class BasicExampleMain extends Game {
         player.setConnection(connection);
         connection.setPlayer(player);
 
+        connection.sendSetUsername("SomeCoolPlayer");
         // tell the server we want to join a world.
         connection.send(new CPacketJoinWorld(connection.alloc(), "LunarWorld"));
 
