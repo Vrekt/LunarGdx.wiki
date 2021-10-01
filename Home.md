@@ -89,9 +89,9 @@ world.setContactListener(new PlayerCollisionListener());
 ```
 
 ###### Setting players username
-Once connected to the remote server, you can call `player.setName()` and this will set the username and send it to the server.
+Once connected to the remote server, you can call `player.setName()` and this will set the username and send it to the server. You can also `connection.sendSetUsername(username)`.
 
-You can also `connection.sendSetUsername(username)`.
+The packet that is sent is `CPacketSetProperties`. This packet can be easily extended for adding any additional properties you want want to include.
 
 ###### Spawning entities in a world.
 The `LunarEntity` class provides `public abstract void spawnEntityInWorld(LunarWorld world, float x, float y);` method for spawning the entity in a Box2d world.
