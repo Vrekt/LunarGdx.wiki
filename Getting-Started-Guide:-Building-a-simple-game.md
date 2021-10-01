@@ -165,20 +165,6 @@ Lets add the finishing touches. Ensure you have the resize method or you wont be
     }
 ```
 
-# The Server
-Ensure you have the Server module referenced, lets create a simple server so we can see our game in action.
-```java
-    public static void main(String[] args) {
-        final LunarNettyServer server = new LunarNettyServer("localhost", 6969);
-        server.bind().join();
-        
-        final LunarGameServer s = new LunarGameServer();
-        s.start();
-    }
-```
-
-That's it! Run you server and then your game.
-
 # The Full Class
 ```java
 public final class BasicExampleMain extends Game {
