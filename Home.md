@@ -233,6 +233,28 @@ You can also apply forces to others and have that sync as-well.
 this.player.getWorldIn().applyForceToOtherPlayerNetwork(somePlayer, player.getConnection(), fx, fy, px, py, true);
 ```
 
+#### Lobbies
+Lobbies are just worlds at the core. This gives them most of the same functionality as worlds while still making it very easy to work with and add.
+
+You can create your own lobby by extending `World` or just simply call `new GameLobbyWorldAdapter(player, world, scale)`! To join and interact within one you must tell the server to create you one and setup a few things within `PlayerConnection`.
+
+Start by setting your default lobby world and lobby handler within `PlayerConnection`.
+```java
+ lunarLobby = new GameLobbyWorldAdapter(player, world, scaling);
+
+connection.setDefaultLobbyWorld(lunarLobby);
+connection.setJoinLobbyHandler(this::setup);
+```
+
+using `setJoinLobbyHandler` is optional, but may be required in some cases since the player is spawned in the world **AFTER** the server accepts your request. You can change this by overriding `handleCreateLobby` in `AbstractConnection`.
+
+Next, tell the server to create your lobby and you are good to go! You may want to add some error handling just in-case the server rejects your request. But in most cases if you are just playing around locally, this won't happen.
+```java
+connection.sendCreateLobby();
+```
+
+That's it! Be sure to check out the [Lobby Example](https://github.com/Vrekt/LunarGdx/blob/main/core/src/gdx/examples/lobby/TestingLobby.java)
+
 #### Protocol and Networking
 All protocol handling is done in the Protocol module with the class `LunarProtocol`. You must initialize the protocol before using it in the server or client. In most cases this is already done for you, however you can do it manually by calling `LunarProtocol.initializeProtocol()`
 
