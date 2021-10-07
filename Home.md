@@ -240,7 +240,7 @@ You can create your own lobby by extending `World` or just simply call `new Game
 
 Start by setting your default lobby world and lobby handler within `PlayerConnection`.
 ```java
- lunarLobby = new GameLobbyWorldAdapter(player, world, scaling);
+lunarLobby = new GameLobbyWorldAdapter(player, world, scaling);
 
 connection.setDefaultLobbyWorld(lunarLobby);
 connection.setJoinLobbyHandler(this::setup);
@@ -251,6 +251,16 @@ using `setJoinLobbyHandler` is optional, but may be required in some cases since
 Next, tell the server to create your lobby and you are good to go! You may want to add some error handling just in-case the server rejects your request. But in most cases if you are just playing around locally, this won't happen.
 ```java
 connection.sendCreateLobby();
+```
+
+###### Joining a lobby.
+Joining a lobby requires all the same setup as above. Except now you can send a request to join.
+```java
+connection.sendJoinLobby(lobbyId);
+// or
+connection.sendJoinLobby("Name");
+// or
+connection.sendJoinLobby(lobbyId, name);
 ```
 
 That's it! Be sure to check out the [Lobby Example](https://github.com/Vrekt/LunarGdx/blob/main/core/src/gdx/examples/lobby/TestingLobby.java)
