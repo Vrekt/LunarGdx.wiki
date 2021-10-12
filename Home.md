@@ -7,6 +7,40 @@ Lunar works by keeping track of players in their own entity classes. Those playe
 
 [Here](https://github.com/Vrekt/LunarGdx/tree/main/core/src/gdx/examples) you can view a few pre-made examples.
 
+## Client Server
+
+###### Creating your own client server
+The client server is how the local client communicates with the remote server. Creating a local server is very easy.
+```java
+// Initialize our default protocol
+final LunarProtocol protocol = new LunarProtocol(true);
+
+// connect to remote server.
+server = new LunarClientServer(lunar, protocol, "localhost", 6969);
+server.connect().join();
+```
+
+That's it! There are some other configuration options to cover though...
+
+###### Custom Abstract/Player connections
+You can setup the client server to by default use your implementations. That looks something like this
+```java
+server.setProvider(channel -> new MyCustomConnection(channel, protocol));
+```
+
+###### Custom Inbound Handlers
+By default, in netty, once the channel is active lunar attempts to authenticate with the server. You can change this behavior by extending `ChannelInboundHandlerAdapter` and implementing your own logic.
+```java
+server.setInboundNetworkHandler(new AdvancedNetworkHandler());
+```
+
+###### Protocol Encoders and decoders
+If you have custom protocol logic you can tell the client server to use it.
+```java
+        server.setProtocolDecoder(myDecoder);
+        server.setProtocolEncoder(myEncoder);
+```
+
 ## Components
 
 #### Entities
