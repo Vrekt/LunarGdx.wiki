@@ -41,6 +41,27 @@ If you have custom protocol logic you can tell the client server to use it.
         server.setProtocolEncoder(myEncoder);
 ```
 
+###### Handle creating players yourself
+By default `PlayerConnection` will handle creating new players and spawning them. But if you need a custom networked player instance and don't want to create your own impl of `AbstractConnection` you can do this.
+
+```connection.setCreatePlayerHandler```
+
+That method will pass in the direct create packet player, from there you can handle how you want to.
+```java
+// my custom entity extending `LunarNetworkPlayer`
+final NetworkPlayer player = new NetworkPlayer(packet.getEntityId(), (1 / 16.0f),
+        16.0f, 18.0f, Rotation.FACING_UP);
+player.setName(packet.getUsername());
+
+player.spawnEntityInWorld(worldIn, packet.getX(), packet.getY());
+player.initializePlayerRendererAndLoad(game.asset.getAtlas(Asset.CHARACTER), true);
+```
+
+Then, you can set the world your in to use your custom network entity/player.
+```java
+setPlayersCollection(networkPlayers);
+```
+
 ## Components
 
 #### Entities
