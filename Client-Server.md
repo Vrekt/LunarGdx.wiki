@@ -12,7 +12,17 @@ The client server is how the local client communicates with the remote server. C
         }
 ```
 
-With this a `PlayerConnection` is created. You can also provide your own connection class so you can handle your network logic yourself.
+With this a `PlayerConnection` is created.
+
+You can specify your handlers with the default `PlayerConnection` without having to create your own implmentation.
+```java
+// register two simple handlers.
+connection.registerHandler(ConnectionHandlers.JOIN_WORLD, packet -> handleWorldJoin(((SPacketJoinWorld) packet)));
+connection.registerHandler(ConnectionHandlers.CREATE_PLAYER, packet -> handlePlayerJoin((SPacketCreatePlayer) packet));
+// etc...
+```
+
+You can also provide your own connection class so you can handle other network logic yourself.
 
 ```java
 // do this before connecting!
@@ -50,3 +60,8 @@ Using `PlayerConnectionHandler` allows you to choose what you want Lunar to hand
 ```
 
 Using the configuration above, allows Lunar to handle player positions, velocity, basic authentication and player forces.
+
+Finally, Ensure you tell your local player their connection.
+```java
+player.setConnection(connection);
+```
