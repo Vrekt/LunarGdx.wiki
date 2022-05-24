@@ -61,7 +61,13 @@ Using `PlayerConnectionHandler` allows you to choose what you want Lunar to hand
 
 Using the configuration above, allows Lunar to handle player positions, velocity, basic authentication and player forces.
 
-Finally, Ensure you tell your local player their connection.
+Ensure you tell your local player their connection.
 ```java
 player.setConnection(connection);
+```
+
+That is all the setup required for the local server, you can now start sending packets. At this point you may want to join a server world for example.
+```java
+// world must exist server side
+player.getConnection().joinWorld("TutorialWorld", player.getName());
 ```
