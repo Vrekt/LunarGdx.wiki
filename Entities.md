@@ -3,22 +3,22 @@ Lunar uses (Ashley)(https://github.com/libgdx/ashley) as an ECS. All entities wi
 #### Components
 There are default entity components within Lunar.
 
-###### EntityConfigurationComponent
+##### EntityConfigurationComponent
 Stores information about with, height and scaling of the entity.
 
-###### EntityTextureComponent
+##### EntityTextureComponent
 Stores textures and texture regions by name in a `HashMap`.
 
-###### EntityInstanceComponent
+##### EntityInstanceComponent
 Stores the current `LunarWorld` the player is in.
 
-###### EntityPositionComponent
+##### EntityPositionComponent
 Stores player position.
 
-###### EntityVelocityComponent
+##### EntityVelocityComponent
 Stores player velocity.
 
-###### EntityPropertiesComponent
+##### EntityPropertiesComponent
 Stores player ID, name, speed, health, and if they are moving.
 
 You can access any of these by using `GlobalEntityMapper`
