@@ -39,3 +39,14 @@ If you want Lunar to do some of the work for you, you can use `PlayerConnectionH
         final PlayerConnectionHandler connection = (PlayerConnectionHandler) server.getConnection();
         player.setConnection(connection);
 ```
+
+Using `PlayerConnectionHandler` allows you to choose what you want Lunar to handle. All options are disabled by default.
+```java
+        connection.enableOptions(
+                ConnectionOption.HANDLE_PLAYER_POSITION,
+                ConnectionOption.HANDLE_PLAYER_VELOCITY,
+                ConnectionOption.AUTHENTICATION,
+                ConnectionOption.HANDLE_PLAYER_FORCE);
+```
+
+Using the configuration above, allows Lunar to handle player positions, velocity, basic authentication and player forces.
