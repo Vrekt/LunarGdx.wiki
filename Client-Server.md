@@ -1,6 +1,6 @@
 The client server is how the local client communicates with the remote server. Creating a local server is very easy.
 
-``java
+```java
         // initialize our default protocol and connect to the remote server,
         final LunarProtocol protocol = new LunarProtocol(true);
         final LunarClientServer server = new LunarClientServer(new Lunar(), protocol, "localhost", 6969);
