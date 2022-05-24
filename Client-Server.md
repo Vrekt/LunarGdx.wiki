@@ -12,6 +12,15 @@ The client server is how the local client communicates with the remote server. C
         }
 ```
 
+You can provide your own protocol encoders and decoders, as-well as ChannelHandlers.
+```java
+server.setInboundNetworkHandler(new AdvancedNetworkHandler());
+```
+```java
+server.setProtocolDecoder(myDecoder);
+server.setProtocolEncoder(myEncoder);
+```
+
 With this a `PlayerConnection` is created.
 
 You can specify your handlers with the default `PlayerConnection` without having to create your own implmentation.
