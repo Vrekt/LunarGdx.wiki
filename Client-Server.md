@@ -14,7 +14,7 @@ The client server is how the local client communicates with the remote server. C
 
 With this a `PlayerConnection` is created. You can also provide your own connection class so you can handle your network logic yourself.
 
-``java
+```java
 // do this before connecting!
 server.setProvider(channel -> new MyCustomConnection(channel, protocol));
 // then...
