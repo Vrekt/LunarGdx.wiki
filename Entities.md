@@ -51,8 +51,95 @@ The basic implementation of `LunarEntityPlayer`. Contains velocity and input log
 
 You can use this as a base for your local player entities.
 
+When initializing your player you should specify a few basic config options. For example:
+```java
+        setMoveSpeed(6.0f);
+        setFixedRotation(false);
+        setHasMoved(true);
+        setNetworkSendRatesInMs(10, 10);
+        setIgnorePlayerCollision(true);
+
+        // default player texture
+        putRegion("player", playerTexture);
+
+        // default player configuration
+        setConfig(16, 16, (1 / 16.0f));
+```
+
+
 ##### **LunarPlayerMP**
 The basic implementation of `LunarNetworkEntityPlayer`.
 
+### Examples
 
+Handle a world join request that was accepted by the server.
+```java
+        // execute network operations back on the main thread.
+        Gdx.app.postRunnable(() -> {
+            // set our player's entity ID from world packet.
+            player.setEntityId(world.getEntityId());
+            // spawn local player in world
+            player.spawnEntityInWorld(this, 0.0f, 0.0f);
+            // load into the world!
+            // tell the server we are good to go.
+            player.getConnection().updateWorldLoaded();
+
+            // etc...
+            game.ready = true;
+        });
+```
+
+Spawn a network player within your world.
+```java
+        final LunarPlayerMP player = new LunarPlayerMP(true);
+        // load player assets.
+
+        player.setIgnorePlayerCollision(true);
+        player.getProperties().initialize(packet.getEntityId(), packet.getUsername());
+        // set your local game properties
+        player.setConfig(16, 16, (1 / 16.0f));
+        // spawn player in your local world.
+        player.spawnEntityInWorld(this.player.getWorldIn(), packet.getX(), packet.getY());
+```
+
+Handle players leaving within your world.
+```java
+        if (hasNetworkPlayer(packet.getEntityId())) {
+            removeEntityInWorld(packet.getEntityId(), true);
+        }
+```
+
+Basic input handling
+```java
+        setVelocity(0.0f, 0.0f, false);
+
+        if (Gdx.input.isKeyPressed(Input.Keys.W)) {
+            rotation = 0f;
+            setVelocity(0.0f, moveSpeed, false);
+        } else if (Gdx.input.isKeyPressed(Input.Keys.S)) {
+            rotation = 1f;
+            setVelocity(0.0f, -moveSpeed, false);
+        } else if (Gdx.input.isKeyPressed(Input.Keys.A)) {
+            rotation = 2f;
+            setVelocity(-moveSpeed, 0.0f, false);
+        } else if (Gdx.input.isKeyPressed(Input.Keys.D)) {
+            rotation = 3f;
+            setVelocity(moveSpeed, 0.0f, false);
+        }
+```
+
+Example configuration
+```java
+        setMoveSpeed(6.0f);
+        setFixedRotation(false);
+        setHasMoved(true);
+        setNetworkSendRatesInMs(10, 10);
+        setIgnorePlayerCollision(true);
+
+        // default player texture
+        putRegion("player", playerTexture);
+
+        // default player configuration
+        setConfig(16, 16, (1 / 16.0f));
+```
 
