@@ -12,3 +12,7 @@
 
 **Worlds**
 * [Worlds](https://github.com/Vrekt/LunarGdx/wiki/Worlds)
+
+**Old**
+* [Outdated: Building a game](https://github.com/Vrekt/LunarGdx/wiki/(Outdated)-Legacy:-Getting-Started-Guide:-Building-a-simple-game)
+* [Outdated: Documentation](https://github.com/Vrekt/LunarGdx/wiki/(Outdated)-Legacy-documentation)
