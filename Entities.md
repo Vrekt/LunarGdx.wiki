@@ -80,7 +80,12 @@ The base of MP player.
 **LunarPlayer**
 The basic implementation of `LunarEntityPlayer`. Contains velocity and input logic. You can use this as a base for your local player entities.
 ```
+```
+**LunarPlayerMP**
+The basic implementation of LunarNetworkEntityPlayer.
+```
 
+### Initialize your local player
 **When initializing your player you should specify a few basic config options. For example:**
 ```java
         setMoveSpeed(6.0f);
@@ -89,21 +94,15 @@ The basic implementation of `LunarEntityPlayer`. Contains velocity and input log
         setNetworkSendRatesInMs(10, 10);
         setIgnorePlayerCollision(true);
 
-        // default player texture
+        // simple texture for test 
         putRegion("player", playerTexture);
 
         // default player configuration
         setConfig(16, 16, (1 / 16.0f));
 ```
 
-```
-**LunarPlayerMP**
-The basic implementation of LunarNetworkEntityPlayer`.
-```
-
-### Examples
-
-Handle a world join request that was accepted by the server.
+### Code Snippets
+**Handle a world join request that was accepted by the server.**
 ```java
         // execute network operations back on the main thread.
         Gdx.app.postRunnable(() -> {
@@ -120,7 +119,7 @@ Handle a world join request that was accepted by the server.
         });
 ```
 
-Spawn a network player within your world.
+**Spawn a network player within your world.**
 ```java
         final LunarPlayerMP player = new LunarPlayerMP(true);
         // load player assets.
@@ -133,7 +132,7 @@ Spawn a network player within your world.
         player.spawnEntityInWorld(this.player.getWorldIn(), packet.getX(), packet.getY());
 ```
 
-Handle players leaving within your world.
+**Handle players leaving within your world.**
 ```java
         connection.registerHandler(ConnectionOption.HANDLE_PLAYER_JOIN, packet -> {
             if (hasNetworkPlayer(packet.getEntityId())) {
@@ -142,7 +141,7 @@ Handle players leaving within your world.
         });
 ```
 
-Basic input handling
+**Basic input handling**
 ```java
         setVelocity(0.0f, 0.0f, false);
 
@@ -161,7 +160,7 @@ Basic input handling
         }
 ```
 
-Example configuration
+**Example configuration**
 ```java
         setMoveSpeed(6.0f);
         setFixedRotation(false);
