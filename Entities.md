@@ -101,6 +101,45 @@ The basic implementation of LunarNetworkEntityPlayer.
         setConfig(16, 16, (1 / 16.0f));
 ```
 
+
+### LunarEntityPlayer structure
+You can access previous, current and interpolated positions at any time.
+```java
+player.getPosition();
+player.getVelocity();
+player.getPrevious();
+player.getInterpolated();
+// or set your position with transform
+// not recommended but is neccessary to force position change.
+// 'true' indicates to force change/transform.
+player.setPosition(0, 0, true); 
+
+// you can also force position change while changing velocity as-well!
+player.setVelocity(0.0, 1.0, true);
+```
+
+### Default components
+These are the default components for a `LunarEntity`. You can add or remove them anytime or
+```java
+// tells the entity to NOT initialize components
+new MyLunarEntity(false);
+```
+
+Otherwise these are the default components:
+```java
+        entity.add(new EntityPropertiesComponent());
+        entity.add(new EntityPositionComponent());
+        entity.add(new EntityVelocityComponent());
+        entity.add(new EntityInstanceComponent());
+        entity.add(new EntityConfigurationComponent());
+```
+
+### Add additonal components
+You can access the ashley entity object within each of the entity classes.
+```java
+entity.add(new MyComponent());
+```
+
 ### Code Snippets
 **Handle a world join request that was accepted by the server.**
 ```java
