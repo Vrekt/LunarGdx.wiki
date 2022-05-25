@@ -33,16 +33,16 @@ You can define a new world configuration by:
 this.configuration = new WorldConfiguration();
 ```
 `WorldConfiguration` contains many config options for how the world behaves.
-- handlePhysics: if the world will handle physics within box2d.
-- updatePlayer: if the world will update the local player.
-- updateNetworkPlayers: if the world will update network players.
-- updateEntities: if the world will update entities
-- updateEngine: if the world will update the entity engine
-- velocityIterations: box2d velocityIterations
-- positionIterations: box2d positionIterations
-- stepTime: box2d step time.
-- maxFrameTime: max frame time allowed.
-- worldScale: world scaling
+- **handlePhysics:** if the world will handle physics within box2d.
+- **updatePlayer:** if the world will update the local player.
+- **updateNetworkPlayers:** if the world will update network players.
+- **updateEntities:** if the world will update entities
+- **updateEngine:** if the world will update the entity engine
+- **velocityIterations:** box2d velocityIterations
+- **positionIterations:** box2d positionIterations
+- **stepTime:** box2d step time.
+- **maxFrameTime:** max frame time allowed.
+- **worldScale:** world scaling
 
 
 You can also define all of these properties within the constructor for `LunarWorld`
@@ -56,9 +56,65 @@ To render you must implement that yourself but the method is there to override.
 world.render(batch, delta);
 ```
 
-**Step physics simulation yourself**
+Step physics simulation yourself
 ```
 world.stepPhysicsSimulation(delta);
+```
+
+### Collision listener
+There is a default collision listener so you can disable player collision with other players. You must enabled `ignorePlayerCollisions` within your player classes.
+```java
+world.addDefaultPlayerCollisionListener();
+```
+
+### Add systems
+`LunarWorld` contains one default system which is an entity movement one. You can enable it by
+```java
+world.addWorldSystems();
+```
+
+Otherwise you can access the engine directly and add your own
+```java
+world.getEngine().addSystem(MySystem());
+```
+
+Here is an example of one of my custom systems. It keeps track of a dialog animation state for an entity.
+```java
+public final class EntityInteractableAnimationSystem extends IntervalSystem {
+
+    private final Engine engine;
+    private final OasisPlayerSP player;
+
+    private final Family family;
+    private final ComponentMapper<EntityPositionComponent> positionMapper;
+    private final ComponentMapper<EntityDialogComponent> dialogMapper;
+
+    public EntityInteractableAnimationSystem(OasisPlayerSP player, Engine engine) {
+        super(1);
+        this.engine = engine;
+        this.player = player;
+
+        this.family = Family.all(
+                EntityDialogComponent.class,
+                EntityPositionComponent.class,
+                EntityPropertiesComponent.class).get();
+        this.positionMapper = ComponentMapper.getFor(EntityPositionComponent.class);
+        this.dialogMapper = ComponentMapper.getFor(EntityDialogComponent.class);
+    }
+
+    @Override
+    protected void updateInterval() {
+        for (Entity entity : engine.getEntitiesFor(family)) {
+            // re-calculate distance to player, ONLY if they are in view
+            final EntityDialogComponent component = dialogMapper.get(entity);
+            if (component.isInView && component.drawDialogAnimationTile) {
+                // TODO: This is going to be changing
+                component.distanceFromPlayer = player.getPosition().dst2(positionMapper.get(entity).position);
+                component.currentDialogFrame = component.currentDialogFrame >= 3 ? 1 : component.currentDialogFrame + 1;
+            }
+        }
+    }
+}
 ```
 
 ### Entities
