@@ -1,8 +1,10 @@
-Welcome to the LunarGDX wiki.
+# Getting Started
+The getting started guide shows you how to build a simple multiplayer game!
 
-### Old
-This wiki contains new and old information! The outdated/legacy documentation is labeled with `Outdated` or `Legacy`.
+[Getting Started](https://github.com/Vrekt/LunarGdx/wiki/Building-a-simple-multiplayer-game)
 
-**The last supported version for legacy documentation is 1.2.2.**
+# Examples
+You can check out my game that uses Lunar for a full example [here](https://github.com/Vrekt/OasisGame)
 
-## Getting Started
+# Old Documentation
+Old documentation is for versions 1.2.2 and lower.
