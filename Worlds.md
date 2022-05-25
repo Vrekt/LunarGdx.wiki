@@ -68,6 +68,8 @@ world.addDefaultPlayerCollisionListener();
 ```
 
 ### Add systems
+LunarWorld uses ashley ECS, as such the world supports engines and systems. The included entity engine within the world is always `PooledEngine`.
+
 `LunarWorld` contains one default system which is an entity movement one. You can enable it by
 ```java
 world.addWorldSystems();
@@ -118,7 +120,7 @@ public final class EntityInteractableAnimationSystem extends IntervalSystem {
 ```
 
 ### Entities
-LunarWorld uses ashley ECS, as such the world supports engines and systems. The included entity engine within the world is always `PooledEngine`. Internally entities are managed within a `ConcurrentHashMap` and use integer entity IDs.
+Internally entities are managed within a `ConcurrentHashMap` and use integer entity IDs.
 
 **Check if a network player exists**
 ```java
@@ -140,5 +142,11 @@ You can also directly spawn entities in any world with `spawnEntityInWorld` meth
 getWorldIn().removeEntityInWorld(getWorldIn().getNetworkPlayer(1));
 ```
 
+### Dispose
+```
+world.dispose();
+```
 
+### Example
+You can check out how my world works with Lunar [here](https://github.com/Vrekt/OasisGame/blob/main/core/src/main/java/me/vrekt/oasis/world/OasisWorld.java)
  
