@@ -53,22 +53,6 @@ The base of local and MP players.
 
 **`LunarEntityPlayer` contains logic for input handling, box2d body config, network connection, network config and methods which allow you spawn the player within a world.**
 
-#### How to configure your local player
-`LunarEntityPlayer` has various methods for configuring how your player is, for example changing the box2d body definition.
-```java
-        // for example
-        setFixedRotation(true);
-        definition = new BodyDef();
-        definition.type = BodyDef.BodyType.KinematicBody;
-        definition.angle = 6f;
-
-        fixture = new FixtureDef();
-        fixture.density = 5.0f;
-
-        // you can also use this instead.
-        setDensity(5.0f);
-```
-
 ```
 **LunarNetworkEntityPlayer**
 The base of MP player.
@@ -99,6 +83,24 @@ The basic implementation of LunarNetworkEntityPlayer.
 
         // default player configuration
         setConfig(16, 16, (1 / 16.0f));
+```
+
+### How to configure your local player
+`LunarEntityPlayer` has various methods for configuring how your player is, for example changing the box2d body definition.
+```java
+        // for example
+        setFixedRotation(true);
+        definition = new BodyDef();
+        definition.type = BodyDef.BodyType.KinematicBody;
+        definition.angle = 6f;
+
+        fixture = new FixtureDef();
+        fixture.density = 5.0f;
+
+        // you can also use this instead.
+        setDensity(5.0f);
+        setVelocitySendateMs(10); // set velocity packet send rate in ms.
+        setPositionSendRateMs(10); // set position packet send rate in ms.
 ```
 
 
