@@ -200,6 +200,11 @@ You can register custom packets
         });
 ```
 
+### Dispose
+```java
+entity.dispose();
+```
+
 ### Code Snippets
 **Handle a world join request that was accepted by the server.**
 ```java
