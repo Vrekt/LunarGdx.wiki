@@ -5,7 +5,7 @@
 
 **Server**
 * [Client Server](https://github.com/Vrekt/LunarGdx/wiki/Client-Server)
-* [Game Server](https://github.com/Vrekt/LunarGdx/wiki/Client-Server)
+* [Game Server](https://github.com/Vrekt/LunarGdx/wiki/Server)
 
 **Entities**
 * [Entities](https://github.com/Vrekt/LunarGdx/wiki/Entities)
@@ -24,6 +24,12 @@
   * [Systems](https://github.com/Vrekt/LunarGdx/wiki/Worlds#add-systems)
   * [Entities](https://github.com/Vrekt/LunarGdx/wiki/Worlds#entities)
   * [Examples](https://github.com/Vrekt/LunarGdx/wiki/Worlds#example)
+
+**Networking**
+* [Networking](https://github.com/Vrekt/LunarGdx/wiki/Networking)
+  * [Netty](https://github.com/Vrekt/LunarGdx/wiki/Netty)
+  * [Player Networking](https://github.com/Vrekt/LunarGdx/wiki/Networking#local-player-networking)
+  * [Protocol](https://github.com/Vrekt/LunarGdx/wiki/Networking#protocol)
 
 **Old**
 * [Outdated: Building a game](https://github.com/Vrekt/LunarGdx/wiki/(Outdated)-Legacy:-Getting-Started-Guide:-Building-a-simple-game)
