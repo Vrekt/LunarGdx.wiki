@@ -22,24 +22,23 @@ By default every connection will be `PlayerConnection`. If you want to use a def
 server.setProvider(channel -> new PlayerConnectionHandler(channel, protocol));
 ```
 
-
 ### Local Player Networking
 You can register custom handlers within `PlayerConnection` and its classes that extend from it.
 
 **Register async handler**
 When the packet is accepted it will be on a network thread.
 ```java
-        connection.registerHandlerAsync(ConnectionOption.HANDLE_WORLD_INVALID, packet -> {
-            // I'm on a network thread!
-        });
+connection.registerHandlerAsync(ConnectionOption.HANDLE_WORLD_INVALID, packet -> {
+   // I'm on a network thread!
+});
 ```
 
 **Register sync handler**
 When the packet is accepted `Gdx.app.postRunnable` and packet is passed through
 ```java
-        connection.registerHandlerSync(ConnectionOption.HANDLE_WORLD_INVALID, packet -> {
-            // packet is now being accepted on the main thread!
-        });
+connection.registerHandlerSync(ConnectionOption.HANDLE_WORLD_INVALID, packet -> {
+   // packet is now being accepted on the main thread!
+});
 ```
 
 `AbstractConnection` contains a few methods for convience, here a few but not ALL.
@@ -54,18 +53,17 @@ player.getConnection().updatePosition();
 player.getConnection().updateVelocity();
 ```
 If you need to send a packet:
-```java
-        
-        // immediate
-        player.getConnection().sendImmediately(new CPacketSetProperties("hey"));
-        // packet is queued
-        player.getConnection().send(new CPacketSetProperties("hey"));
+```java        
+// immediate
+player.getConnection().sendImmediately(new CPacketSetProperties("hey"));
+// packet is queued
+player.getConnection().send(new CPacketSetProperties("hey"));
 ```
 
 You can customize the interval for when the queue is cleared with:
 ```
-        // in milliseconds
-        player.getConnection().setUpdateInterval(50);
+// in milliseconds
+player.getConnection().setUpdateInterval(50);
 ```
 
 You can register custom packets
