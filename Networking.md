@@ -1,14 +1,14 @@
 ### Netty
 Low level netty networking is kept within `LunarClientServer`. In there you can provide custom bootstrap, adapters, handlers, decoders, encoders, ssl and more.
 ```java
-        // default bootstrap
-        final LunarClientServer server = new LunarClientServer(new Lunar(), new LunarProtocol(true), "localhost", 6969);
-        // or your own!
-        final LunarClientServer server = new LunarClientServer(new Lunar(), new LunarProtocol(true), myBoostrap, "localhost", 6969);
+// default bootstrap
+final LunarClientServer server = new LunarClientServer(new Lunar(), new LunarProtocol(true), "localhost", 6969);
+// or your own!
+final LunarClientServer server = new LunarClientServer(new Lunar(), new LunarProtocol(true), myBoostrap, "localhost", 6969);
         
-        server.setInboundNetworkHandler(MyInboundNetworkHander());
-        server.setProtocolDecoder(MyDecoder());
-        server.setProtocolEncoder(MyEncoder());
+server.setInboundNetworkHandler(MyInboundNetworkHander());
+server.setProtocolDecoder(MyDecoder());
+server.setProtocolEncoder(MyEncoder());
 ```
 
 `ConnectionProviders` is a way for you to use custom connections extending `AbstractConnection`.
