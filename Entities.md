@@ -104,9 +104,11 @@ Spawn a network player within your world.
 
 Handle players leaving within your world.
 ```java
-        if (hasNetworkPlayer(packet.getEntityId())) {
+        connection.registerHandler(ConnectionOption.HANDLE_PLAYER_JOIN, packet -> {
+            if (hasNetworkPlayer(packet.getEntityId())) {
             removeEntityInWorld(packet.getEntityId(), true);
-        }
+            }
+        });
 ```
 
 Basic input handling
