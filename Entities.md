@@ -261,18 +261,3 @@ You can register custom packets
         }
 ```
 
-**Example configuration**
-```java
-        setMoveSpeed(6.0f);
-        setFixedRotation(false);
-        setHasMoved(true);
-        setNetworkSendRatesInMs(10, 10);
-        setIgnorePlayerCollision(true);
-
-        // default player texture
-        putRegion("player", playerTexture);
-
-        // default player configuration
-        setConfig(16, 16, (1 / 16.0f));
-```
-
