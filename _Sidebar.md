@@ -2,6 +2,7 @@
 
 **Getting Started**
 * [Introduction](https://github.com/Vrekt/LunarGdx/wiki/Lunar-2.0)
+* [Building a game](https://github.com/Vrekt/LunarGdx/wiki/Building-a-simple-multiplayer-game)
 
 **Server**
 * [Client Server](https://github.com/Vrekt/LunarGdx/wiki/Client-Server)
