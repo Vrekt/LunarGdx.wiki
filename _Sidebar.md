@@ -26,6 +26,9 @@
   * [Entities](https://github.com/Vrekt/LunarGdx/wiki/Worlds#entities)
   * [Examples](https://github.com/Vrekt/LunarGdx/wiki/Worlds#example)
 
+**Instances**
+* [Instances](https://github.com/Vrekt/LunarGdx/wiki/Instances)
+
 **Networking**
 * [Networking](https://github.com/Vrekt/LunarGdx/wiki/Networking)
   * [Netty](https://github.com/Vrekt/LunarGdx/wiki/Netty)
