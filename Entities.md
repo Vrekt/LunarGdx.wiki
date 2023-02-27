@@ -18,7 +18,6 @@ Stores textures and texture regions by name in a HashMap.
 
 ```
 Stores the current LunarWorld the player is in.
-
 ```
 **EntityPositionComponent**
 
