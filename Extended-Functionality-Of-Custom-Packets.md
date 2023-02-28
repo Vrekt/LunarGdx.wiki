@@ -2,6 +2,8 @@ Lunar comes with many default packets such as `CPacketJoinWorld`. This packet is
 
 It only has a few basic fields such as world name and player username. You may want to extend this for whatever reason to include, for example, a boolean field describing something about the player (or anything else you desire)
 
+(TLDR AT BOTTOM)
+
 ### Our Custom Packet Client
 
 First, lets start with our own custom packet that extends `CPacketJoinWorld`.
@@ -153,3 +155,12 @@ Then, we can just handle the packet normally, in my game example I do this.
 // we cast because we know its gonna be that type because we changed the protocol routing
 connection.registerHandlerSync(ConnectionOption.HANDLE_JOIN_WORLD, packet -> myWorld.handleWorldJoin((TestCustomJoinWorldPacketServer) packet));
 ```
+
+### TLDR
+```
+1. Create a custom packet extending a default packet (for example `CPacketJoinWorld`)
+  1.1: Do this for both client and server packets. (for example `SPacketJoinWorld`)
+2. Override encode and decode methods so you can add in your custom fields.
+3. Register your client packet in your game server with `protocol.changeDefaultClientPacketHandlerFor(CPacketJoinWorld.PID, (buf, handler) -> {}`
+4. Register your server packet in your client game with `protocol.changeDefaultServerPacketHandlerFor(SPacketJoinWorld.PID, (buf, handler) -> {}`
+5. Include your custom logic for handling your custom packet within those methods.
