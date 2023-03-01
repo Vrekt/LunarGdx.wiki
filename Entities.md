@@ -222,9 +222,8 @@ entity.dispose();
 ### Code Snippets
 **Handle a world join request that was accepted by the server.**
 ```java
-        connection.registerHandler(ConnectionOption.HANDLE_JOIN_WORLD, packet -> {
+        connection.registerHandlerSync(ConnectionOption.HANDLE_JOIN_WORLD, packet -> {
            // execute network operations back on the main thread.
-            Gdx.app.postRunnable(() -> {
             // set our player's entity ID from world packet.
             player.setEntityId(world.getEntityId());
             // spawn local player in world
@@ -235,7 +234,6 @@ entity.dispose();
 
             // etc...
             game.ready = true;
-        }); 
         });
 ```
 
@@ -254,9 +252,9 @@ entity.dispose();
 
 **Handle players leaving within your world.**
 ```java
-        connection.registerHandler(ConnectionOption.HANDLE_PLAYER_JOIN, packet -> {
+        connection.registerHandlerSync(ConnectionOption.HANDLE_PLAYER_JOIN, packet -> {
             if (hasNetworkPlayer(packet.getEntityId())) {
-            removeEntityInWorld(packet.getEntityId(), true);
+                removeEntityInWorld(packet.getEntityId(), true);
             }
         });
 ```
