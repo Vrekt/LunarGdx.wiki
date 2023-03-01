@@ -3,12 +3,15 @@ The client server is how the local client communicates with the remote server. C
 ```java
         // initialize our default protocol and connect to the remote server,
         final LunarProtocol protocol = new LunarProtocol(true);
-        final LunarClientServer server = new LunarClientServer(new Lunar(), protocol, "localhost", 6969);
-        server.connect().join();
+        final LunarClientServer server = new LunarClientServer(protocol, "localhost", 6969);
+        // there are a few methods for connecting.  
+        // 1. final boolean result = server.connectNoExceptions() -> sync, exception is printed if any
+        // 2. server.connect(); -> sync
+        // 3. server.connectAsync() -> async
 
         // failed to connect, so exit() out.
-        if (server.getConnection() == null) {
-            throw new UnsupportedOperationException("No server.");
+        if (server.getConnection() == null || !result) {
+            exit();
         }
 ```
 
@@ -26,8 +29,8 @@ With this a `PlayerConnection` is created.
 You can specify your handlers with the default `PlayerConnection` without having to create your own implmentation.
 ```java
 // register two simple handlers.
-connection.registerHandler(ConnectionHandlers.JOIN_WORLD, packet -> handleWorldJoin(((SPacketJoinWorld) packet)));
-connection.registerHandler(ConnectionHandlers.CREATE_PLAYER, packet -> handlePlayerJoin((SPacketCreatePlayer) packet));
+connection.registerHandlerSync(ConnectionHandlers.JOIN_WORLD, packet -> handleWorldJoin(((SPacketJoinWorld) packet)));
+connection.registerHandlerSync(ConnectionHandlers.CREATE_PLAYER, packet -> handlePlayerJoin((SPacketCreatePlayer) packet));
 // etc...
 ```
 
@@ -47,10 +50,10 @@ If you want Lunar to do some of the work for you, you can use `PlayerConnectionH
         final LunarClientServer server = new LunarClientServer(new Lunar(), protocol, "localhost", 6969);
         // set provider because we want {@link PlayerConnectionHandler}
         server.setProvider(channel -> new PlayerConnectionHandler(channel, protocol));
-        server.connect().join();
+        final boolean result = server.connectNoExceptions();
 
         // failed to connect, so exit() out.
-        if (server.getConnection() == null) {
+        if (server.getConnection() == null || !result) {
             throw new UnsupportedOperationException("No server.");
         }
 
