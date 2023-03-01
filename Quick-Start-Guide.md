@@ -225,7 +225,10 @@ All that is left to do is tell the remote server we want to join a world.
 player.getConnection().joinWorld("worldName", player.getName());
 ```
 
-### Step 6: All the rest
+### Step 6: Make your remote server.
+Check out the basic example [here](https://github.com/Vrekt/LunarGdx/wiki/Creating-your-own-server)
+
+### Step 7: All the rest
 The rest is up to you on how to handle rendering your game. I'll post all of my example here so you can get an idea of how my game works.
 ```java
     /**
