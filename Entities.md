@@ -1,4 +1,4 @@
-Lunar uses (Ashley)(https://github.com/libgdx/ashley) as an ECS. All entities within Lunar are prefixed with `Lunar`
+Lunar uses [Ashley](https://github.com/libgdx/ashley) as an ECS. All entities within Lunar are prefixed with `Lunar`
 
 ## Components
 There are default entity components within Lunar.
