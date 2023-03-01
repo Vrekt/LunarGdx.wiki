@@ -82,7 +82,7 @@ The basic implementation of LunarNetworkEntityPlayer.
 ```
 
 ### Initialize your local player
-**When initializing your player you should specify a few basic config options. For example:**
+**There are many configuration options to define once you create a new player, for example:**
 ```java
         setMoveSpeed(6.0f);
         setFixedRotation(false);
