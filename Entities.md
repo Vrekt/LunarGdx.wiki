@@ -223,7 +223,6 @@ entity.dispose();
 **Handle a world join request that was accepted by the server.**
 ```java
         connection.registerHandlerSync(ConnectionOption.HANDLE_JOIN_WORLD, packet -> {
-           // execute network operations back on the main thread.
             // set our player's entity ID from world packet.
             player.setEntityId(world.getEntityId());
             // spawn local player in world
