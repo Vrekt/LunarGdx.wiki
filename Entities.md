@@ -158,6 +158,7 @@ entity.add(new MyComponent());
 You can register custom handlers within `PlayerConnection` and its classes that extend from it.
 
 **Register async handler**
+
 When the packet is accepted it will be on a network thread.
 ```java
         connection.registerHandlerAsync(ConnectionOption.HANDLE_WORLD_INVALID, packet -> {
@@ -166,6 +167,7 @@ When the packet is accepted it will be on a network thread.
 ```
 
 **Register sync handler**
+
 When the packet is accepted `Gdx.app.postRunnable` and packet is passed through
 ```java
         connection.registerHandlerSync(ConnectionOption.HANDLE_WORLD_INVALID, packet -> {
