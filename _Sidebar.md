@@ -7,6 +7,7 @@
 **Server**
 * [Client Server](https://github.com/Vrekt/LunarGdx/wiki/Client-Server)
 * [Game Server](https://github.com/Vrekt/LunarGdx/wiki/Creating-your-own-server)
+* [More Server examples](https://github.com/Vrekt/LunarGdx/wiki/Creating-your-own-server-and-more)
 
 **Entities**
 * [Entities](https://github.com/Vrekt/LunarGdx/wiki/Entities)
