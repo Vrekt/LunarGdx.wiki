@@ -34,7 +34,8 @@
   * [Netty](https://github.com/Vrekt/LunarGdx/wiki/Netty)
   * [Player Networking](https://github.com/Vrekt/LunarGdx/wiki/Networking#local-player-networking)
   * [Protocol](https://github.com/Vrekt/LunarGdx/wiki/Networking#protocol)
-  * [Custom Packets](https://github.com/Vrekt/LunarGdx/wiki/Extended-Functionality-Of-Custom-Packets)
+  * [Extended Functionality Of Custom Packets](https://github.com/Vrekt/LunarGdx/wiki/Extended-Functionality-Of-Custom-Packets)
+  * [Custom Packets](https://github.com/Vrekt/LunarGdx/wiki/Custom-Packets)
 
 **Old**
 * [Outdated: Building a game](https://github.com/Vrekt/LunarGdx/wiki/(Outdated)-Legacy:-Getting-Started-Guide:-Building-a-simple-game)
