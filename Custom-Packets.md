@@ -17,8 +17,8 @@ registerPacket(ServerPlayerSwungItem.ID, ServerPlayerSwungItem::new, this::handl
 
 The constructor is as follows:
 - The packet ID
-- An `InstanceFactory` that will create a new packet
-- A method that accepts the packet and handles it accordingly.
+- An `PacketFactory<T>` that will create a new packet
+- A consumer that will accept the newly created packet and handle it.
 
 This is my full implementation:
 ```java
