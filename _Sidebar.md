@@ -19,12 +19,11 @@
 
 **Worlds**
 * [Worlds](https://github.com/Vrekt/LunarGdx/wiki/Worlds)
-  * [LunarWorld](https://github.com/Vrekt/LunarGdx/wiki/Worlds#lunar-world)
-  * [Configuration](https://github.com/Vrekt/LunarGdx/wiki/Worlds#configuration)
-  * [Update And Render](https://github.com/Vrekt/LunarGdx/wiki/Worlds#updating-and-rendering)
-  * [Collision](https://github.com/Vrekt/LunarGdx/wiki/Worlds#collision-listener)
-  * [Systems](https://github.com/Vrekt/LunarGdx/wiki/Worlds#add-systems)
-  * [Entities](https://github.com/Vrekt/LunarGdx/wiki/Worlds#entities)
+  * [LunarWorld](https://github.com/Vrekt/LunarGdx/wiki/Worlds#lunarworld)
+  * [Create your own world](https://github.com/Vrekt/LunarGdx/wiki/Worlds#create-your-own-world)
+  * [Configuration](https://github.com/Vrekt/LunarGdx/wiki/Worlds#world-configuration)
+  * [Updating your world](https://github.com/Vrekt/LunarGdx/wiki/Worlds#updating-your-world)
+  * [Entities](https://github.com/Vrekt/LunarGdx/wiki/Worlds#entities-and-players)
   * [Examples](https://github.com/Vrekt/LunarGdx/wiki/Worlds#example)
 
 **Instances**
