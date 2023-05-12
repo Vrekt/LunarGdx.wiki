@@ -1,4 +1,4 @@
-[Homepage](https://github.com/LunarGdx/wiki/Home)
+[Homepage](https://github.com/Vrekt/LunarGdx/wiki)
 
 **Getting Started**
 * [Introduction](https://github.com/Vrekt/LunarGdx/wiki/Lunar-2.0)
