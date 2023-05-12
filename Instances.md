@@ -1,3 +1,7 @@
+**TODO**
+
+**These features are not included within Lunar, yet**
+
 Instances describe something like an interior, dungeon, etc within an already existing world. Instances get their base implementation from `LunarWorld`. All features within `LunarWorld` are available within instances.
 
 # Instances
