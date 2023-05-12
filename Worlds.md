@@ -1,37 +1,51 @@
-Worlds are a core part of Lunar. Worlds keep track of players and entities within the client and server.
+Worlds are what provides alot of multiplayer functionality in Lunar. Worlds handle keeping track of players, entities and more.
 
-## Lunar World
-`LunarWorldSkeleton` is the bare bones world for only basic logic. `LunarWorld` is a full fledged world that extends `LunarWorldSkeleton`.
+## LunarWorld
+`LunarWorld` is an interface providing most functions a world will need. Players and entities alike will have a reference to the current world they are in.
 
-### Defining a new LunarWorld
-You can use `WorldAdapter` as base or start from scratch.
+There is a default implementation provided for you already called `AbstractGameWorld`, if you wish to use it. `AbstractGameWorld` handles keeping track of the box2d world, entities, players, entity engine, and a few other things.
+
+### Create your own world
+When creating your own world you have three options, implement all the methods within `LunarWorld` to suit your needs, extend `AbstractGameWorld` for a quick start, or extend `WorldAdapter` which is just a default implementation of `AbstractGameWorld`
+
+`AbstractGameWorld` has two types parameters within it. A network player that extends `LunarNetworkEntityPlayer` and all other regular entities that extend `LunarEntity`.
+
+With this, the game world can keep track of entities and players using your own custom types, without any extra needed work. 
+
+Now, lets create our own custom world that extends `AbstractGameWorld` and implements our custom entity types.
 ```java
-public final class MultiplayerGameWorld extends WorldAdapter {}
+public final class ExampleWorld extends AbstractGameWorld<MyNetworkPlayer, MyNetworkEntity> {}
+```
+With that all players will be the type `MyNetworkPlayer` and all entities will be the type `MyNetworkEntity`.
+
+Or, if you wish to use the default player and entity types you can simply extend `WorldAdapter`.
+
+Now, lets setup the constructor for our world.
+```java
+    private final MyPlayer player;
+    public MultiplayerGameWorld(PlayerSupplier playerSupplier, MyPlayer player, World world, WorldConfiguration configuration, Engine engine) {
+        super(playerSupplier, world, configuration, engine);
+        this.player = player;
+    }
 ```
 
-Otherwise, you can extend `LunarWorld` and define entity definitions
+The class `PlayerSupplier` is a simple `Supplier` that will provide the internals with your local player. It is recommended to also have your local player defined in your class simply because you won't have to rely on the `PlayerSupplier` which is typed with `LunarEntityPlayer` and not whatever your custom player type is.
+
+`World` is simply your own box2d world. For example `new World(Vector2.ZERO, true);`.
+
+`Engine` is your own entity engine, in my game I use a `PooledEngine`
+
+You may also want to set the world spawn at this stage for new network players.
 ```java
-public final class MultiplayerGameWorld extends LunarWorld<DemoPlayer, LunarPlayerMP, LunarEntity> {
-}
+world.setWorldSpawn(someVector2);
 ```
-parameters:
-- 1: The first parameter is your local player.
-- 2: The second parameter is which implementation to use for MP players.
-- 3: The third parameter is which implemented to use for all entities/
 
-**You can define any custom entity you want as long as it extends `LunarEntityPlayer` and `LunarEntity` respectively.**
-
-Here is my implementation in my own game:
-```java
-public abstract class OasisWorld extends LunarWorld<OasisPlayerSP, OasisNetworkPlayer, LunarEntity> implements InputProcessor {}
-```
-*You can find my game [here](https://github.com/Vrekt/OasisGame)*
-
-### Configuration
+### World configuration
 You can define a new world configuration by:
 ```java
 this.configuration = new WorldConfiguration();
 ```
+
 `WorldConfiguration` contains many config options for how the world behaves.
 - **handlePhysics:** if the world will handle physics within box2d.
 - **updatePlayer:** if the world will update the local player.
@@ -44,109 +58,75 @@ this.configuration = new WorldConfiguration();
 - **maxFrameTime:** max frame time allowed.
 - **worldScale:** world scaling
 
-
-You can also define all of these properties within the constructor for `LunarWorld`
-
-### Updating and rendering
+### Updating your world
+Worlds need to be updated every frame of your game:
 ```java
 world.update(delta);
 ```
-To render you must implement that yourself but the method is there to override.
-```java
-world.render(batch, delta);
-```
 
-Step physics simulation yourself
+This will also step the physics simulation. Depending on your `WorldConfiguration` certain things will be updated once that is called, for example players and entities.
+
+You also have the option to step the box2d physics yourself if you wish
 ```
 world.stepPhysicsSimulation(delta);
 ```
 
-### Collision listener
-There is a default collision listener so you can disable player collision with other players. You must enabled `ignorePlayerCollisions` within your player classes.
+### Entities and players
+Players and entities are managed with a `ConcurrentMap` and use ints as their IDs. Here are a few convenient methods for retrieving players and entities alike.
+
+**Check if an entity or player exist**
 ```java
-world.addDefaultPlayerCollisionListener();
+if (world.hasPlayer(1)) {doSomething();}
+//
+if(world.hasEntity(2)) {doSomething();}
 ```
 
-### Add systems
-LunarWorld uses ashley ECS, as such the world supports engines and systems. The included entity engine within the world is always `PooledEngine`.
-
-`LunarWorld` contains one default system which is an entity movement one. You can enable it by
+**Get a player**
 ```java
-world.addWorldSystems();
+world.getPlayer(1).doSomething();
 ```
 
-Otherwise you can access the engine directly and add your own
+### Spawning entities and adding players.
+Once your world is created your local player's box2d body should be defined before starting your game. You can do this yourself or use this method:
 ```java
-world.getEngine().addSystem(MySystem());
+myPlayer.defineEntity(world, x, y);
 ```
 
-Here is an example of one of my custom systems. It keeps track of a dialog animation state for an entity.
+This will create a `DynamicBody` with a square shape and set their position to the provided `x` and `y`.
+
+Your local player does not need to be spawned into the world unlike other network players and entities. But you should tell the player their world.
 ```java
-public final class EntityInteractableAnimationSystem extends IntervalSystem {
-
-    private final Engine engine;
-    private final OasisPlayerSP player;
-
-    private final Family family;
-    private final ComponentMapper<EntityPositionComponent> positionMapper;
-    private final ComponentMapper<EntityDialogComponent> dialogMapper;
-
-    public EntityInteractableAnimationSystem(OasisPlayerSP player, Engine engine) {
-        super(1);
-        this.engine = engine;
-        this.player = player;
-
-        this.family = Family.all(
-                EntityDialogComponent.class,
-                EntityPositionComponent.class,
-                EntityPropertiesComponent.class).get();
-        this.positionMapper = ComponentMapper.getFor(EntityPositionComponent.class);
-        this.dialogMapper = ComponentMapper.getFor(EntityDialogComponent.class);
-    }
-
-    @Override
-    protected void updateInterval() {
-        for (Entity entity : engine.getEntitiesFor(family)) {
-            // re-calculate distance to player, ONLY if they are in view
-            final EntityDialogComponent component = dialogMapper.get(entity);
-            if (component.isInView && component.drawDialogAnimationTile) {
-                // TODO: This is going to be changing
-                component.distanceFromPlayer = player.getPosition().dst2(positionMapper.get(entity).position);
-                component.currentDialogFrame = component.currentDialogFrame >= 3 ? 1 : component.currentDialogFrame + 1;
-            }
-        }
-    }
-}
+player.setWorldIn(myWorld);
+player.setInWorld(true);
 ```
 
-### Entities
-Internally entities are managed within a `ConcurrentHashMap` and use integer entity IDs.
-
-**Check if a network player exists**
+With that, should another player join the game you should spawn them in the world.
 ```java
-if (hasNetworkPlayer(1)) {}
+player.spawnInWorld(networkPlayer, x, y);
+//or
+player.spawnInWorld(networkPlayer);
 ```
 
-**Get a network player**
+The ladder will instead pick the world spawn as their starting position (which by default is 0, 0)
+
+Similarly entities are the same way.
 ```java
-getNetworkPlayer(1);
+entity.spawnInWorld(entity, x, y);
+//or
+entity.spawnInWorld(entity);
 ```
 
-**Add or remove entities**
-```java
-world.spawnEntityInWorld(myEntity, x, y);
-```
-You can also directly spawn entities in any world with `spawnEntityInWorld` method within `LunarEntity`.
+#### Removing players and entities
+When removing players and entities you should use the world for this instead of a player or entities `removeFromWorld` method.
 
 ```java
-getWorldIn().removeEntityInWorld(getWorldIn().getNetworkPlayer(1));
-```
-
-### Dispose
-```
-world.dispose();
+world.removePlayerFromWorld(id);
+//
+world.removeEntityFromWorld(id);
 ```
 
 ### Example
-You can check out how my world works with Lunar [here](https://github.com/Vrekt/OasisGame/blob/main/core/src/main/java/me/vrekt/oasis/world/OasisWorld.java)
+A [demo example](https://github.com/Vrekt/LunarGdx/tree/main/core/src/gdx/examples/basic)
+
+Or, my own [game](https://github.com/Vrekt/OasisGame)
  
