@@ -1,10 +1,7 @@
-# Quick Start Guide
-The getting started guide shows you how to build a simple multiplayer game!
+# Getting started
+Jump into Lunar with quick start guides and examples.
 
-[Basic Guide](https://github.com/Vrekt/LunarGdx/wiki/Quick-Start-Guide)
+* [Quick Start Guide](https://github.com/Vrekt/LunarGdx/wiki/Quick-Start-Guide)
+* [Example](https://github.com/Vrekt/LunarGdx/tree/main/core/src/gdx/examples/basic)
+* [Full Game Example](https://github.com/Vrekt/OasisGame)
 
-# Examples
-You can check out my game that uses Lunar for a full example [here](https://github.com/Vrekt/OasisGame)
-
-# Old Documentation
-Old documentation is for versions 1.2.2 and lower.
