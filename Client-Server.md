@@ -5,9 +5,9 @@ The client server is how the local client communicates with the remote server. C
         final LunarProtocol protocol = new LunarProtocol(true);
         final LunarClientServer server = new LunarClientServer(protocol, "localhost", 6969);
         // there are a few methods for connecting.  
-        // 1. final boolean result = server.connectNoExceptions() -> sync, exception is printed if any
-        // 2. server.connect(); -> sync
-        // 3. server.connectAsync() -> async
+        final boolean result = server.connectNoExceptions(); -> sync, exception is printed if any
+        server.connect(); -> sync
+        server.connectAsync(); -> async
 
         // failed to connect, so exit() out.
         if (server.getConnection() == null || !result) {
