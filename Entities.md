@@ -25,7 +25,7 @@ Default implementation is `AbstractLunarEntity`
 Basic implementation of an entity with a ashley Entity instance, a box2d body and a world the entity is current in, amongst a few other things.
 
 ### LunarTexturedEntity
-Default implementation is `AbstractLunarTexturedEnttiy`
+Default implementation is `AbstractLunarTexturedEntity`
 
 Provides methods for storing textures, texture regions, sprites and current drawing/texture states.
 
