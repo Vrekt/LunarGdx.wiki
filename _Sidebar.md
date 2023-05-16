@@ -11,11 +11,11 @@
 
 **Entities**
 * [Entities](https://github.com/Vrekt/LunarGdx/wiki/Entities)
-  * [Components](https://github.com/Vrekt/LunarGdx/wiki/Entities#components)
-  * [Entities](https://github.com/Vrekt/LunarGdx/wiki/Entities#entities)
-  * [Default Components](https://github.com/Vrekt/LunarGdx/wiki/Entities#default-components)
+  * [Components](https://github.com/Vrekt/LunarGdx/wiki/Entities#default-entity-components)
+  * [Entity Structure](https://github.com/Vrekt/LunarGdx/wiki/Entities#entity-structure)
+  * [Box2d](https://github.com/Vrekt/LunarGdx/wiki/Entities#custom-box2d-bodies-with-players)
+  * [Entity](https://github.com/Vrekt/LunarGdx/wiki/Entities#a-basic-run-down-of-a-few-methods-included-within-entities)
   * [Networking](https://github.com/Vrekt/LunarGdx/wiki/Entities#networking)
-  * [Code Snippets](https://github.com/Vrekt/LunarGdx/wiki/Entities#code-snippets)
 
 **Worlds**
 * [Worlds](https://github.com/Vrekt/LunarGdx/wiki/Worlds)
