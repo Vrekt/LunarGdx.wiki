@@ -104,7 +104,7 @@ public final class DemoPlayer extends Player {
 ```
 
 ### Custom box2d bodies with players
-When creating joining a world you should first define the players body before continuing.
+When creating a player you should first define the players body before continuing.
 ```java
 player.defineEntity(this.getEntityWorld(), posX, posY);
 ```
