@@ -103,51 +103,6 @@ public final class DemoPlayer extends Player {
 }
 ```
 
-### A basic world joining handler
-Once the server has let you into the world you may wish to do something similar to this:
-```java
-        Gdx.app.log(MultiplayerIntroductionGame.TAG, "Joining local-world: " + world.getWorldName() + ", entity ID is " + world.getEntityId());
-
-        // set our player's entity ID from world packet.
-        player.setEntityId(world.getEntityId());
-        // define the players box2d body
-        player.defineEntity(this.getEntityWorld(), 0.0f, 0.0f);
-        // tell the server we are good to go.
-        player.getConnection().updateWorldLoaded();
-        player.setInWorld(true);
-        player.setWorldIn(this);
-        game.ready = true;
-```
-
-As such, you may want to also handle new players joining your world with this:
-```java
- Gdx.app.log(MultiplayerIntroductionGame.TAG, "Spawning new player " + packet.getUsername() + ":" + packet.getEntityId());
-
-        final NetworkPlayer player = new NetworkPlayer(true);
-        // load player assets.
-        player.addRegion("player", game.getTexture());
-        player.disablePlayerCollision(true);
-        player.setProperties(packet.getUsername(), packet.getEntityId());
-        // set your local game properties
-        player.setSize(16, 16, (1 / 16.0f));
-        // spawn player in your local world.
-        player.spawnInWorld(this);
-```
-
-Where `NetworkPlayer` could be any of your own implementations of `LunarEntityNetworkPlayer`.
-
-If a player leaves the world you would want to do something like this
-```java
-removePlayerInWorld(packet.getEntityId());
-```
-
-With that, here is an example of packet handlers that will invoke our custom methods
-```java
-connection.registerHandlerSync(ConnectionOption.HANDLE_JOIN_WORLD, packet -> world.handleWorldJoin((SPacketJoinWorld) packet));
-connection.registerHandlerSync(ConnectionOption.HANDLE_PLAYER_JOIN, packet -> world.handlePlayerJoin((SPacketCreatePlayer) packet));
-connection.registerHandlerSync(ConnectionOption.HANDLE_PLAYER_LEAVE, packet -> world.handlePlayerLeave((SPacketRemovePlayer) packet));
-```
-
 ### Custom box2d bodies with players
 When creating joining a world you should first define the players body before continuing.
 ```java
@@ -249,7 +204,7 @@ entity.getInterpolatedPosition();
 
 When setting a position its best to use the method `setPosition`. When using this method you have the option to `transform`. If the entity has a box2d `Body` then setting the parameter `transform` to true will call the following method on the box2d `Body`
 ```java
-body.setTransform(body.setTransform(position, getAngle()););
+body.setTransform(body.setTransform(position, getAngle()));
 ```
 **You may wish to override this to change the behaviour.**
 
@@ -281,11 +236,10 @@ myEntity.getName();
 
 This is not all the methods included in entities classes and I encourage you to take a look at them as there are many. Each of them is well documented.
 
-
-### More Networking
+## Networking
 You can register custom handlers within `PlayerConnection` and its classes that extend from it.
 
-**Register async handler**
+#### Register async handler
 
 When the packet is accepted it will be on a network thread.
 ```java
@@ -294,7 +248,7 @@ When the packet is accepted it will be on a network thread.
         });
 ```
 
-**Register sync handler**
+#### Register sync handler
 
 When the packet is accepted `Gdx.app.postRunnable` and packet is passed through
 ```java
@@ -303,6 +257,7 @@ When the packet is accepted `Gdx.app.postRunnable` and packet is passed through
         });
 ```
 
+#### AbstractConnection
 `AbstractConnection` contains a few methods for convience, here a few but not ALL.
 ```java
 player.getConnection().joinWorld("TutorialWorld", player.getName());
@@ -317,92 +272,116 @@ player.getConnection().updateVelocity();
 
 If you need to send a packet:
 ```java
-        
-        // immediate
-        player.getConnection().sendImmediately(new CPacketSetProperties(id, name));
-        // packet is queued
-        player.getConnection().send(new CPacketSetProperties(id, name));
+// immediate
+player.getConnection().sendImmediately(new CPacketSetProperties(id, name));
+// packet is queued
+player.getConnection().send(new CPacketSetProperties(id, name));
 ```
 
-You can customize the interval for when the queue is cleared with:
+You can customize the interval for when the queue is cleared (in milliseconds) with:
 ```
-        // in milliseconds
-        player.getConnection().setUpdateInterval(50);
+player.getConnection().setUpdateInterval(50);
 ```
 
+#### Custom Packets
 You can register custom packets
 ```java
         player.getConnection().registerPacket(90123, new PacketFactory<Packet>() {
             @Override
             public Packet create(ByteBuf in) {
-                // create packet from ByteBuf in
-                return null;
+                return new MyPacket(in);
             }
         }, packet -> {
-            // handle packet.
+            handleMyPacket(packet);
         });
+```
+
+#### Options and handlers
+When enabling an option within `PlayerConnectionHandler` this will allow Lunar to handle those packets in the default way.
+```java
+// enable options we want Lunar to handle by default.
+connection.enableOptions(
+    ConnectionOption.HANDLE_PLAYER_POSITION,
+    ConnectionOption.HANDLE_PLAYER_VELOCITY,
+    ConnectionOption.HANDLE_AUTHENTICATION,
+    ConnectionOption.HANDLE_PLAYER_FORCE);
+```
+
+With handlers you can choose how they are handled.
+```java
+connection.registerHandlerSync(ConnectionOption.HANDLE_JOIN_WORLD, packet -> handle((SPacketJoinWorld) packet));
+```
+
+#### Handling joining worlds and other players
+In our own `LunarWorld` implementation (I extend `WorldAdapter`) I have a method to handle when the local player is allowed to join a world.
+```java
+public void handleWorldJoin(SPacketJoinWorld world);
+```
+
+Here is the full implementation I use in the example. I define our entity and spawn it into the world.
+```java
+ public void handleWorldJoin(SPacketJoinWorld world) {
+        Gdx.app.log(MultiplayerIntroductionGame.TAG, "Joining local-world: " + world.getWorldName() + ", entity ID is " + world.getEntityId());
+
+        // set our player's entity ID from world packet.
+        player.setEntityId(world.getEntityId());
+        // spawn local player in world
+        player.defineEntity(this.getEntityWorld(), 0.0f, 0.0f);
+        // tell the server we are good to go.
+        player.getConnection().updateWorldLoaded();
+        player.setInWorld(true);
+        player.setWorldIn(this);
+        game.ready = true;
+    }
+```
+
+With that we set the players entity ID, name, and world in. We then tell the server the world is loaded and we are good to go, we also tell the main game loop we are ready.
+
+We also do not wanna use `spawnInWorld` because worlds don't support spawning of the local player, since that is given the player is apart of the world.
+
+And then to register this handler:
+```java
+connection.registerHandlerSync(ConnectionOption.HANDLE_JOIN_WORLD, packet -> world.handleWorldJoin((SPacketJoinWorld) packet));
+```
+
+Now for other network players joining the world:
+```java
+ public void handlePlayerJoin(SPacketCreatePlayer packet) {
+        Gdx.app.log(MultiplayerIntroductionGame.TAG, "Spawning new player " + packet.getUsername() + ":" + packet.getEntityId());
+
+        final NetworkPlayer player = new NetworkPlayer(true);
+        // load player assets.
+        player.addRegion("player", game.getTexture());
+        player.disablePlayerCollision(true);
+        player.setProperties(packet.getUsername(), packet.getEntityId());
+        // set your local game properties
+        player.setSize(16, 16, (1 / 16.0f));
+        // spawn player in your local world.
+        player.spawnInWorld(this);
+    }
+```
+
+With this we don't need to call `defineEntity` because that is done for us in the default implementation. Here we use `spawnInWorld` because this is a separate player that needs to be tracked. Now we need to register the handler:
+```java
+connection.registerHandlerSync(ConnectionOption.HANDLE_PLAYER_JOIN, packet -> world.handlePlayerJoin((SPacketCreatePlayer) packet));
+```
+
+With this we can add our last step which is removing players that leave the world.
+```java
+public void handlePlayerLeave(SPacketRemovePlayer packet) {
+        Gdx.app.log(MultiplayerIntroductionGame.TAG, "Player " + packet.getEntityId() + " left.");
+        getPlayer(packet.getEntityId()).dispose();
+        removePlayerInWorld(packet.getEntityId());
+    }
+```
+
+And finally register that handler.
+```java
+connection.registerHandlerSync(ConnectionOption.HANDLE_PLAYER_LEAVE, packet -> world.handlePlayerLeave((SPacketRemovePlayer) packet));
 ```
 
 ### Disposing
 ```java
 entity.dispose();
-```
-
-### Code Snippets
-**Handle a world join request that was accepted by the server.**
-```java
-        connection.registerHandlerSync(ConnectionOption.HANDLE_JOIN_WORLD, packet -> {
-            // set our player's entity ID from world packet.
-            player.setEntityId(world.getEntityId());
-            // spawn local player in world
-            player.spawnEntityInWorld(this, 0.0f, 0.0f);
-            // load into the world!
-            // tell the server we are good to go.
-            player.getConnection().updateWorldLoaded();
-
-            // etc...
-            game.ready = true;
-        });
-```
-
-**Spawn a network player within your world.**
-```java
-        final LunarPlayerMP player = new LunarPlayerMP(true);
-        // load player assets.
-
-        player.setIgnorePlayerCollision(true);
-        player.getProperties().initialize(packet.getEntityId(), packet.getUsername());
-        // set your local game properties
-        player.setConfig(16, 16, (1 / 16.0f));
-        // spawn player in your local world.
-        player.spawnEntityInWorld(this.player.getWorldIn(), packet.getX(), packet.getY());
-```
-
-**Handle players leaving within your world.**
-```java
-        connection.registerHandlerSync(ConnectionOption.HANDLE_PLAYER_JOIN, packet -> {
-            if (hasNetworkPlayer(packet.getEntityId())) {
-                removeEntityInWorld(packet.getEntityId(), true);
-            }
-        });
-```
-
-**Basic input handling**
-```java
-        setVelocity(0.0f, 0.0f, false);
-
-        if (Gdx.input.isKeyPressed(Input.Keys.W)) {
-            rotation = 0f;
-            setVelocity(0.0f, moveSpeed, false);
-        } else if (Gdx.input.isKeyPressed(Input.Keys.S)) {
-            rotation = 1f;
-            setVelocity(0.0f, -moveSpeed, false);
-        } else if (Gdx.input.isKeyPressed(Input.Keys.A)) {
-            rotation = 2f;
-            setVelocity(-moveSpeed, 0.0f, false);
-        } else if (Gdx.input.isKeyPressed(Input.Keys.D)) {
-            rotation = 3f;
-            setVelocity(moveSpeed, 0.0f, false);
-        }
 ```
 
