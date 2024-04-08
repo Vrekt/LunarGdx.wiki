@@ -1,12 +1,6 @@
 #### How Lunar Works
-Lunar works by keeping track of players and entities within a 'networked' world. Worlds handle updating player logic and position. Each player is responsible for reporting their own position and logic to the network in some cases.
+Lunar has a shared entity library within. Entities have most of the basic features you would expect of entities. Such as position, velocity, health, sprites, interpolation, and, more.
 
-#### Overview
-- [Ashley](https://github.com/libgdx/ashley) support
-- Ease of user with lots of configuration options and methods.
-- Protocol built-in with the ability to expand
-- Great MP base so you can jump right in and not spend time creating protocols and network infra.
+Another shared library within is the Protocol library. Here most of the basic/implemented packets reside. Most of the boilerplate is handled for you depending on the complexity of your game. Such defaults include, position, velocity, join/leave worlds, pinging, adding/removing network players + more.
 
-
-##### Basic example(s)
-[MultiplayerGameDemo](https://github.com/Vrekt/LunarGdx/tree/main/core/src/gdx/examples/basic)
+Lunar contains server-side code and client-side code. Server side features include netty server logic, networked worlds, entity handling, packet handling and a few other configuration options. Client side features include box2d worlds, connection handling, and more.
