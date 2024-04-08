@@ -1,7 +1,7 @@
 Here is basic example of a testing server to get up and running quick.
 
 ```java
-        final LunarProtocol protocol = new LunarProtocol(true);
+        final GdxProtocol protocol = new GdxProtocol(1, "GameProtocol", true);
         final GameServer gameServer = new GameServer(protocol, "1.0");
 
         final NettyServer server = new NettyServer("localhost", 6969, protocol, gameServer);
