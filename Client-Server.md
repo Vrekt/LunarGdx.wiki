@@ -1,85 +1,89 @@
-The client server is how the local client communicates with the remote server. Creating a local server is very easy.
+# Local client server
+The client server is how the local client communicates with the remote server.
 
+### Protocol
+First, we need to define our protocol. In this example we will just provide these values in our function, but you may choose to keep a global class that holds the current protocol version and name.
 ```java
-        // initialize our default protocol and connect to the remote server,
-        final LunarProtocol protocol = new LunarProtocol(true);
-        final LunarClientServer server = new LunarClientServer(protocol, "localhost", 6969);
-        // there are a few methods for connecting.  
-        final boolean result = server.connectNoExceptions(); -> sync, exception is printed if any
-        server.connect(); -> sync
-        server.connectAsync(); -> async
-
-        // failed to connect, so exit() out.
-        if (server.getConnection() == null || !result) {
-            exit();
-        }
+final int protocolVersion = 1;
+final String protocolName = "GameProtocol";
+// true if default packets should be initialized
+final GdxProtocol protocol = new GdxProtocol(protocolVersion, protocolName, true);
 ```
 
-You can provide your own protocol encoders and decoders, as-well as ChannelHandlers.
+Now that we have that we can move onto creating our client server instance.
 ```java
-server.setInboundNetworkHandler(new AdvancedNetworkHandler());
-```
-```java
-server.setProtocolDecoder(myDecoder);
-server.setProtocolEncoder(myEncoder);
-```
+final LunarClientServer cs = new LunarClientServer(protocol, "localhost", 4290);
+// provide the connection provider.
+// this describes the handler to use for incoming packets
+cs.setConnectionProvider(channel -> new PlayerConnection(channel, protocol, myPlayer));
 
-With this a `PlayerConnection` is created.
+// now, try to connect to remote server
+try {
+   clientServer.connect();
+} catch (Exception exception) {
+   GameLogging.exceptionThrown(GAME_VERSION, "Exception thrown during connection stage", exception);
+   Gdx.app.exit();
+}
 
-You can specify your handlers with the default `PlayerConnection` without having to create your own implmentation.
-```java
-// register two simple handlers.
-connection.registerHandlerSync(ConnectionHandlers.JOIN_WORLD, packet -> handleWorldJoin(((SPacketJoinWorld) packet)));
-connection.registerHandlerSync(ConnectionHandlers.CREATE_PLAYER, packet -> handlePlayerJoin((SPacketCreatePlayer) packet));
-// etc...
-```
+// lets ensure the connection was created successfully
+if(cs.getConnection() == null throw new RuntimeException("Failed to create connection"));
 
-You can also provide your own connection class so you can handle other network logic yourself.
-
-```java
-// do this before connecting!
-server.setProvider(channel -> new MyCustomConnection(channel, protocol));
-// then...
-final MyCustomConnection connection = (MyCustomConnection) server.getConnection();
+// finally, lets get our PlayerConnection instance
+final PlayerConnection handler = cs.getConnection();
+myPlayer.setUseConnection(handler); // for example
 ```
 
-If you want Lunar to do some of the work for you, you can use `PlayerConnectionHandler`.
+Now the client is connected to the remote server. What you do after is up to you, for example you may request to join a world.
 ```java
-        // initialize our default protocol and connect to the remote server,
-        final LunarProtocol protocol = new LunarProtocol(true);
-        final LunarClientServer server = new LunarClientServer(new Lunar(), protocol, "localhost", 6969);
-        // set provider because we want {@link PlayerConnectionHandler}
-        server.setProvider(channel -> new PlayerConnectionHandler(channel, protocol));
-        final boolean result = server.connectNoExceptions();
-
-        // failed to connect, so exit() out.
-        if (server.getConnection() == null || !result) {
-            throw new UnsupportedOperationException("No server.");
-        }
-
-        // then..
-        final PlayerConnectionHandler connection = (PlayerConnectionHandler) server.getConnection();
-        player.setConnection(connection);
+handler.joinWorld("SomeServerWorld", myPlayer.getName())
 ```
 
-Using `PlayerConnectionHandler` allows you to choose what you want Lunar to handle. All options are disabled by default.
+### Connection configuration
+By default, all connection options are handled with Lunar. You can change this behaviour and pick and choose which packets you want to provide custom implementation for (or all of them!)
+
+If you wish to use your own connection handler you can simply extend `PlayerConnectionHandler`
 ```java
-        connection.enableOptions(
-                ConnectionOption.HANDLE_PLAYER_POSITION,
-                ConnectionOption.HANDLE_PLAYER_VELOCITY,
-                ConnectionOption.AUTHENTICATION,
-                ConnectionOption.HANDLE_PLAYER_FORCE);
+public final class MyPlayerConnection extends PlayerConnectionHandler {}
 ```
 
-Using the configuration above, allows Lunar to handle player positions, velocity, basic authentication and player forces.
-
-Ensure you tell your local player their connection.
+Make sure you register the client server to use this handler
 ```java
-player.setConnection(connection);
+cs.setConnectionProvider(channel -> new MyPlayerConnection(channel, protocol, myPlayer));
 ```
 
-That is all the setup required for the local server, you can now start sending packets. At this point you may want to join a server world for example.
+With this, you could handle your own custom packets.
 ```java
-// world must exist server side
-player.getConnection().joinWorld("TutorialWorld", player.getName());
+public MyPlayerConnection(Channel channel, GdxProtocol protocol, OasisPlayer player) {
+    super(channel, protocol);
+    this.player = player;
+
+    registerPacket(MyCustomPacket1.ID, MyCustomPacket1::new, this::handleCustomPacket1);
+    registerPacket(MyCustomPacket2.ID, MyCustomPacket2::new, this::handleCustomPacket2);
+    registerPacket(MyCustomPacket3.ID, MyCustomPacket3::new, this::handleCustomPacket3);
+}
 ```
+You could also override default behaviour.
+```java
+@Override
+public void handleAuthentication(ServerPacketAuthenticate packet) {
+    doAdvancedAuthenticationOn(packet);
+}
+```
+
+Another option of overriding default behaviour is simply registering a handler within your connection.
+```java
+myPlayerConnection.registerHandlerSync(SomePacket.ID, packet -> doSomethingElse((SomePacket) packet));
+```
+
+In my game, I override the ping handling so I can update my GUI elements.
+```java
+connectionHandler.registerHandlerSync(ServerPacketPing.PACKET_ID, packet -> updatePingTime((ServerPacketPing) packet));
+
+// later
+private void updatePingTime(ServerPacketPing packet) {
+    final long now = System.currentTimeMillis();
+    serverPingTime = now - packet.getClientTime();
+}
+
+```
+
