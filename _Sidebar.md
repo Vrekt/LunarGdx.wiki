@@ -9,6 +9,12 @@
 * [Basic Game Server](https://github.com/Vrekt/LunarGdx/wiki/Basic-game-server-for-testing)
 * [More Server examples](https://github.com/Vrekt/LunarGdx/wiki/Creating-your-own-server-and-more)
 
+**Networking**
+* [Networking](https://github.com/Vrekt/LunarGdx/wiki/Networking)
+  * [Client Server](https://github.com/Vrekt/LunarGdx/wiki/Networking#create-a-client-server)
+  * [Packets](https://github.com/Vrekt/LunarGdx/wiki/Networking#packets)
+  * [Protocol](https://github.com/Vrekt/LunarGdx/wiki/Networking#protocol)
+
 **Entities**
 * [Entities](https://github.com/Vrekt/LunarGdx/wiki/Entities)
   * [Components](https://github.com/Vrekt/LunarGdx/wiki/Entities#entity-components-provided)
@@ -26,15 +32,3 @@
 
 **Instances**
 * [Instances](https://github.com/Vrekt/LunarGdx/wiki/Instances)
-
-**Networking**
-* [Networking](https://github.com/Vrekt/LunarGdx/wiki/Networking)
-  * [Netty](https://github.com/Vrekt/LunarGdx/wiki/Netty)
-  * [Player Networking](https://github.com/Vrekt/LunarGdx/wiki/Networking#local-player-networking)
-  * [Protocol](https://github.com/Vrekt/LunarGdx/wiki/Networking#protocol)
-  * [Extended Functionality Of Default Packets](https://github.com/Vrekt/LunarGdx/wiki/Extended-Functionality-Of-Default-Packets)
-  * [Custom Packets](https://github.com/Vrekt/LunarGdx/wiki/Custom-Packets)
-
-**Old**
-* [Outdated: Building a game](https://github.com/Vrekt/LunarGdx/wiki/(Outdated)-Legacy:-Getting-Started-Guide:-Building-a-simple-game)
-* [Outdated: Documentation](https://github.com/Vrekt/LunarGdx/wiki/(Outdated)-Legacy-documentation)
