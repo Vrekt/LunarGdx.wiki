@@ -197,18 +197,16 @@ entity.getPreviousPosition();
 entity.getInterpolatedPosition();
 ```
 
-When setting a position its best to use the method `setPosition`. When using this method you have the option
-to `transform`. If the entity has a box2d `Body` then setting the parameter `transform` to true will call the following
-method on the box2d `Body`
+To update positions it is desirable to use the method `setPosition`. If you have a box2d entity you can also use transform on this entity.
+Generally, transform is only reserved for initial spawning or teleporting, otherwise all other position related changes are by velocity.
+
 
 ```java
+// for example, I spawned in my player and I need them to start in a fixed location
 player.setPosition(position, angle, true);
 ```
 
-**You may wish to override this to change the behaviour.**
-
-Otherwise the method will simply set the `Vector2` position to the one you provided if no body is present or `transform`
-is false.
+If no box2d entity is present (their body) then transform will have no effect.
 
 #### Interpolating
 
