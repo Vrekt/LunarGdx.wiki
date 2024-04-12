@@ -1,51 +1,55 @@
 Lunar uses [Ashley](https://github.com/libgdx/ashley) as an ECS. All entities within Lunar are prefixed with `Lunar`
 
-## Default Entity Components
-* EntityPropertiesComponent
-  * Stores data about an entities size, entity ID, name, health, moving speed, etc.
-* EntityTextureComponent
-  * Basic convenience functions for storing `Texture`s and `TextureRegion`s
-  * Only present if added or an entity implements `LunarTexturedEntity` or extends `AbstractLunarTexturedEntity`
-* EntityPositionComponent
-  * Contains the entities current position, previous position, and, interpolated position.
-* EntityVelocityComponent
-  * Contains the entities current velocity and force being applied.
+## Entity components provided
 
-You can access any of these components by using `GlobalEntityMapper`. As such, you can also add any of your custom components with:
+* EntityPropertiesComponent
+    * Stores data about an entities size, entity ID, name, health, moving speed, etc.
+* EntityTextureComponent
+    * Basic convenience functions for storing `Texture(s)` and `TextureRegion(s)`
+    * Only present if an entity implements `LunarTexturedEntity` or extends `AbstractLunarTexturedEntity`
+* EntityPositionComponent
+    * Contains the entities current position, previous position, and, interpolated position.
+* EntityVelocityComponent
+    * Contains the entities current velocity and force being applied.
+
+You can access these components from the base implementing entity or by using the `GlobalEntityMapper`
+
 ```java
-myEntity.getEntity().add(myComponent);
+GlobalEntityMapper.texture.get(myEntity);
+GlobalEntityMapper.position.
+
+get(myEntity);
 ```
 
-## Entity Structure
-All entities implement or extend `LunarEntity`. `LunarEntity` is an interface that does not provide an implementation. However, there is a default implementation provided for you if you wish to use it.
+As such, you can access the underlying `Ashley` entity within all classes that implement `LunarEntity` or
+extend `AbstractLunarEntity`
 
-### LunarEntity
-Default implementation is `AbstractLunarEntity`
+```java
+myLunarEntity.getEntity().
 
-Basic implementation of an entity with a ashley Entity instance, a box2d body and a world the entity is current in, amongst a few other things.
+add(myComponent);
+```
 
-### LunarTexturedEntity
-Default implementation is `AbstractLunarTexturedEntity`
+## Entity Types
 
-Provides methods for storing textures, texture regions, sprites and current drawing/texture states.
+All entities implement or extend `LunarEntity`. `LunarEntity` provides a basic outline for properties and methods all
+entities should have.
+Each entity also includes its own default implemention usually prefixed with `Abstract`, for
+example `AbstractLunarEntityPlayer`.
 
-### LunarEntityPlayer
-Default implementation is `AbstractLunarEntityPlayer`
+| Type                     | Implementation                   | Description                                                                                            |
+|--------------------------|----------------------------------|--------------------------------------------------------------------------------------------------------|
+| LunarEntity              | AbstractLunarEntity              | The base entity holding common properties                                                              |
+| LunarTexturedEntity      | AbstractLunarTexturedEntity      | Allows you to store textures, regions, sprites and current drawing states                              |
+| LunarEntityPlayer        | AbstractLunarEntityPlayer        | The base of any player. Provides implementation for spawning, networking, etc.                         |
+| LunarEntityNetworkPlayer | AbstractLunarEntityNetworkPlayer | The base of a network player. Provides methods for updating and interpolating position/velocity + more |
 
-The base of any player. Provides methods for spawning players, network connections and a few configuration options. When creating your own local player you could to extend `AbstractLunarEntityPlayer` or `Player`
+Along with these are two adapters; basically, just default implementations that contain convenient methods. These
+are `Player` and `NetworkPlayer`
 
-### LunarEntityNetworkPlayer
-Default implementation is `AbstractLunarEntityNetworkPlayer`
+So with creating your own custom entities you may extend any of those default implementations which do a large amount of
+the work for you. Below is an example of a custom player that does a few extra things.
 
-Provides mostly interpolation logic for a network player. When creating your own player that is another player in the game you could extend `AbstractLunarEntityNetworkPlayer` or `NetworkPlayer`
-
-...
-
-With players, an 'adapter' is provided as-well that is just a class that extends one of the player implementations and has a few convenient methods.
-
-These are `Player` and `NetworkPlayer`.
-
-So with creating your own custom entities you may extend any of those default implementations which do a large amount of the work for you. Below is an example of a custom player that does a few extra things.
 ```java
 public final class DemoPlayer extends Player {
 
@@ -53,22 +57,15 @@ public final class DemoPlayer extends Player {
         super(initializeComponents);
 
         setMoveSpeed(6.0f);
-        setNetworkSendRateInMs(10, 10);
+        // we don't want to collide with other players
         disablePlayerCollision(true);
         setMoving(true);
+        // describes how often position updates will be sent
         setNetworkSendRateInMs(10, 10);
-        disablePlayerCollision(true);
-
         // default player texture
         addRegion("player", playerTexture);
-
         // default player configuration
         setSize(16, 16, (1 / 16.0f));
-    }
-
-    @Override
-    public void update(float delta) {
-        super.update(delta);
     }
 
     @Override
@@ -98,20 +95,18 @@ public final class DemoPlayer extends Player {
     @Override
     public void spawnInWorld(LunarWorld world, Vector2 position) {
         super.spawnInWorld(world, position);
-        body.setFixedRotation(true);
+        // TODO: Implement any custom logic here.
     }
 }
 ```
 
-### Custom box2d bodies with players
-When creating a player you should first define the players body before continuing.
-```java
-player.defineEntity(this.getEntityWorld(), posX, posY);
-```
-
-By default a simple square body is created for the entity when spawning them in a world. You can override and provide your own custom implementation by using `EntityBodyHandler`. When implementing this class you can provide your own `Body` context with however you wish to configure it.
+### Box2d Entity Definition
+By default a simple square body is created for the entity when spawning them in a world. You can override and provide
+your own custom implementation by using `EntityBodyHandler`. When implementing this class you can provide your
+own `Body` context with however you wish to configure it.
 
 As an example, here is the default implementation to give you an idea.
+
 ```java
 public class EntityBodyCreator implements EntityBodyHandler {
 
@@ -187,13 +182,17 @@ public class EntityBodyCreator implements EntityBodyHandler {
 ```
 
 Once you have created your own implementation you can tell the entity to use it by this method:
+
 ```java
 myEntity.setBodyHandler(handler);
 ```
+
 You should do this once an entity is created, maybe in the constructor, before spawning them or anything.
 
-## A basic run-down of a few methods included within entities
+### Positioning
+
 #### You can access any position, previous, or interpolated like such:
+
 ```java
 entity.getPosition();
 //
@@ -202,186 +201,31 @@ entity.getPreviousPosition();
 entity.getInterpolatedPosition();
 ```
 
-When setting a position its best to use the method `setPosition`. When using this method you have the option to `transform`. If the entity has a box2d `Body` then setting the parameter `transform` to true will call the following method on the box2d `Body`
+When setting a position its best to use the method `setPosition`. When using this method you have the option
+to `transform`. If the entity has a box2d `Body` then setting the parameter `transform` to true will call the following
+method on the box2d `Body`
+
 ```java
-body.setTransform(body.setTransform(position, getAngle()));
+player.setPosition(position, angle, true);
 ```
+
 **You may wish to override this to change the behaviour.**
 
-Otherwise the method will simply set the `Vector2` position to the one you provided if no body is present or `transform` is false.
+Otherwise the method will simply set the `Vector2` position to the one you provided if no body is present or `transform`
+is false.
 
 #### Interpolating
-You can interpolate a entities position by using the method `interpolate` which provides a few methods:
+
+You can interpolate a entities position by using various methods:
+
 ```java
-public void interpolatePosition()
-//
-public void interpolatePosition(float alpha)
-//
-public void interpolatePosition(Interpolation interpolation, float alpha)
+public void interpolatePosition();
+  
+public void interpolatePosition(float alpha);
+  
+public void interpolatePosition(Interpolation interpolation, float alpha);
 ```
 
-You can use these methods to customize which interpolation method to use and the smoothing/alpha. You may wish to override these as-well for your own custom implementation.
-
-#### A few other things
-```java
-// get world in
-myEntity.getWorldIn();
-// is in world?
-myEntity.isInWorld();
-// entity Id
-myEntity.getEntityId();
-// entity name
-myEntity.getName();
-```
-
-This is not all the methods included in entities classes and I encourage you to take a look at them as there are many. Each of them is well documented.
-
-## Networking
-You can register custom handlers within `PlayerConnection` and its classes that extend from it.
-
-#### Register async handler
-
-When the packet is accepted it will be on a network thread.
-```java
-        connection.registerHandlerAsync(ConnectionOption.HANDLE_WORLD_INVALID, packet -> {
-            // I'm on a network thread!
-        });
-```
-
-#### Register sync handler
-
-When the packet is accepted `Gdx.app.postRunnable` and packet is passed through
-```java
-        connection.registerHandlerSync(ConnectionOption.HANDLE_WORLD_INVALID, packet -> {
-            // packet is now being accepted on the main thread!
-        });
-```
-
-#### AbstractConnection
-`AbstractConnection` contains a few methods for convience, here a few but not ALL.
-```java
-player.getConnection().joinWorld("TutorialWorld", player.getName());
-```
-```java
- player.getConnection().setUsername("NewUsername");
-```
-```java
-player.getConnection().updatePosition();
-player.getConnection().updateVelocity();
-```
-
-If you need to send a packet:
-```java
-// immediate
-player.getConnection().sendImmediately(new CPacketSetProperties(id, name));
-// packet is queued
-player.getConnection().send(new CPacketSetProperties(id, name));
-```
-
-You can customize the interval for when the queue is cleared (in milliseconds) with:
-```
-player.getConnection().setUpdateInterval(50);
-```
-
-#### Custom Packets
-You can register custom packets
-```java
-        player.getConnection().registerPacket(90123, new PacketFactory<Packet>() {
-            @Override
-            public Packet create(ByteBuf in) {
-                return new MyPacket(in);
-            }
-        }, packet -> {
-            handleMyPacket(packet);
-        });
-```
-
-#### Options and handlers
-When enabling an option within `PlayerConnectionHandler` this will allow Lunar to handle those packets in the default way.
-```java
-// enable options we want Lunar to handle by default.
-connection.enableOptions(
-    ConnectionOption.HANDLE_PLAYER_POSITION,
-    ConnectionOption.HANDLE_PLAYER_VELOCITY,
-    ConnectionOption.HANDLE_AUTHENTICATION,
-    ConnectionOption.HANDLE_PLAYER_FORCE);
-```
-
-With handlers you can choose how they are handled.
-```java
-connection.registerHandlerSync(ConnectionOption.HANDLE_JOIN_WORLD, packet -> handle((SPacketJoinWorld) packet));
-```
-
-#### Handling joining worlds and other players
-In our own `LunarWorld` implementation (I extend `WorldAdapter`) I have a method to handle when the local player is allowed to join a world.
-```java
-public void handleWorldJoin(SPacketJoinWorld world);
-```
-
-Here is the full implementation I use in the example. I define our entity and spawn it into the world.
-```java
- public void handleWorldJoin(SPacketJoinWorld world) {
-        Gdx.app.log(MultiplayerIntroductionGame.TAG, "Joining local-world: " + world.getWorldName() + ", entity ID is " + world.getEntityId());
-
-        // set our player's entity ID from world packet.
-        player.setEntityId(world.getEntityId());
-        // spawn local player in world
-        player.defineEntity(this.getEntityWorld(), 0.0f, 0.0f);
-        // tell the server we are good to go.
-        player.getConnection().updateWorldLoaded();
-        player.setInWorld(true);
-        player.setWorldIn(this);
-        game.ready = true;
-    }
-```
-
-With that we set the players entity ID, name, and world in. We then tell the server the world is loaded and we are good to go, we also tell the main game loop we are ready.
-
-We also do not wanna use `spawnInWorld` because worlds don't support spawning of the local player, since that is given the player is apart of the world.
-
-And then to register this handler:
-```java
-connection.registerHandlerSync(ConnectionOption.HANDLE_JOIN_WORLD, packet -> world.handleWorldJoin((SPacketJoinWorld) packet));
-```
-
-Now for other network players joining the world:
-```java
- public void handlePlayerJoin(SPacketCreatePlayer packet) {
-        Gdx.app.log(MultiplayerIntroductionGame.TAG, "Spawning new player " + packet.getUsername() + ":" + packet.getEntityId());
-
-        final NetworkPlayer player = new NetworkPlayer(true);
-        // load player assets.
-        player.addRegion("player", game.getTexture());
-        player.disablePlayerCollision(true);
-        player.setProperties(packet.getUsername(), packet.getEntityId());
-        // set your local game properties
-        player.setSize(16, 16, (1 / 16.0f));
-        // spawn player in your local world.
-        player.spawnInWorld(this);
-    }
-```
-
-With this we don't need to call `defineEntity` because that is done for us in the default implementation. Here we use `spawnInWorld` because this is a separate player that needs to be tracked. Now we need to register the handler:
-```java
-connection.registerHandlerSync(ConnectionOption.HANDLE_PLAYER_JOIN, packet -> world.handlePlayerJoin((SPacketCreatePlayer) packet));
-```
-
-With this we can add our last step which is removing players that leave the world.
-```java
-public void handlePlayerLeave(SPacketRemovePlayer packet) {
-        Gdx.app.log(MultiplayerIntroductionGame.TAG, "Player " + packet.getEntityId() + " left.");
-        getPlayer(packet.getEntityId()).dispose();
-        removePlayerInWorld(packet.getEntityId());
-    }
-```
-
-And finally register that handler.
-```java
-connection.registerHandlerSync(ConnectionOption.HANDLE_PLAYER_LEAVE, packet -> world.handlePlayerLeave((SPacketRemovePlayer) packet));
-```
-
-### Disposing
-```java
-entity.dispose();
-```
+You can use these methods to customize which interpolation method to use and the smoothing/alpha. You may wish to
+override these as-well for your own custom implementation.
 
