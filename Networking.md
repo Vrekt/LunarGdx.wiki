@@ -79,7 +79,7 @@ You can also just override default behaviour if you choose to not use your own `
 // this will be invoked on the main game thread instead of the network one
 connection.registerHandlerSync(S2CPacketPlayerPosition.ID, packet -> {
     final S2CPacketPlayerPosition position = (S2CPacketPlayerPosition) packet;
-    Gdx.app.log("Connection", "Position from player %d: %d,%d".formatted(packet.getEntityId(), packet.getX(), packet.getY()));
+    Gdx.app.log("Connection", "Position from player %d: %d,%d".formatted(position.getEntityId(), position.getX(), position.getY()));
     // pass this off for normal processing
     updatePlayerPosition(position);      
 })
