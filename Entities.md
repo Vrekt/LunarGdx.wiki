@@ -16,18 +16,14 @@ You can access these components from the base implementing entity or by using th
 
 ```java
 GlobalEntityMapper.texture.get(myEntity);
-GlobalEntityMapper.position.
-
-get(myEntity);
+GlobalEntityMapper.position.get(myEntity);
 ```
 
 As such, you can access the underlying `Ashley` entity within all classes that implement `LunarEntity` or
 extend `AbstractLunarEntity`
 
 ```java
-myLunarEntity.getEntity().
-
-add(myComponent);
+myLunarEntity.getEntity().add(myComponent);
 ```
 
 ## Entity Types
